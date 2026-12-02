@@ -21,6 +21,13 @@ export const SOURCES: SourceConfig[] = [
   { id: "tg-jobs-etcareers", kind: "telegram-web", name: "EtCareers", pillar: "jobs", channel: "@etcareersjobs", enabled: true, verified: false },
   { id: "tg-jobs-addiszemen", kind: "telegram-web", name: "Addis Zemen Vacancy", pillar: "jobs", channel: "@addis_zemen_vacancy", enabled: true, verified: false },
   { id: "tg-jobs-ethiojobsvacancy", kind: "telegram-web", name: "Ethiojobs Vacancy", pillar: "jobs", channel: "@ethiopiansjob", enabled: true, verified: false },
+  { id: "tg-jobs-ethiojobvacancy", kind: "telegram-web", name: "Ethio Job Vacancy", pillar: "jobs", channel: "@ethio_job_vacancy1", enabled: true, verified: true },
+  { id: "tg-jobs-embassyngo", kind: "telegram-web", name: "Embassy & NGO Jobs", pillar: "jobs", channel: "@jobs_in_ethio", enabled: true, verified: true },
+  { id: "tg-jobs-ethiohubshubs", kind: "telegram-web", name: "Ethio Jobs Hub", pillar: "jobs", channel: "@Ethiojobshubs", enabled: true, verified: true },
+  { id: "tg-jobs-ngovacancy", kind: "telegram-web", name: "NGO Jobs + Vacancy", pillar: "jobs", channel: "@vacancy3", enabled: true, verified: true },
+  { id: "tg-jobs-hawassa", kind: "telegram-web", name: "Hawassa Jobs", pillar: "jobs", channel: "@hawassajobs", enabled: true, verified: true },
+  { id: "tg-jobs-abay", kind: "telegram-web", name: "Abay Jobs", pillar: "jobs", channel: "@abayjobscom", enabled: true, verified: true },
+  { id: "tg-jobs-mols", kind: "telegram-web", name: "Ministry of Labor and Skills", pillar: "jobs", channel: "@fdre_molsofficial", enabled: true, verified: true },
   { id: "tg-news-tikvah", kind: "telegram-web", name: "Tikvah Ethiopia (Telegram)", pillar: "news", channel: "@tikvahethiopia", enabled: true, verified: false },
   // Ethiopian news Telegram channels
   { id: "tg-news-fana", kind: "telegram-web", name: "Fana Television", pillar: "news", channel: "@fanatelevision", enabled: true, verified: false },

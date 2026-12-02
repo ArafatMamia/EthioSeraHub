@@ -7,11 +7,11 @@ export async function POST(req: Request) {
     const body = await req.json();
     pillar = body?.pillar;
   } catch {}
-  const result = await runAggregation(pillar);
+  const result = await runAggregation(pillar, new URL(req.url).origin);
   return NextResponse.json(result);
 }
 
-export async function GET() {
-  const result = await runAggregation();
+export async function GET(req: Request) {
+  const result = await runAggregation(undefined, new URL(req.url).origin);
   return NextResponse.json(result);
 }

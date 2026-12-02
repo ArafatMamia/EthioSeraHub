@@ -1,13 +1,11 @@
-import type { SourceAdapter, SourceConfig } from "../types";
-import { jobs as seedJobs } from "@/data/jobs";
-import { articles as seedArticles } from "@/data/news";
+import type { SourceAdapter } from "../types";
 
+/**
+ * Manual sources hold listings entered by hand through the store; there is no
+ * seed data, so a manual source contributes nothing by itself.
+ */
 export const manualAdapter: SourceAdapter = {
-  async fetch(source: SourceConfig) {
-    const now = new Date().toISOString();
-    if (source.pillar === "jobs") {
-      return { jobs: seedJobs.map((j) => ({ ...j, sourceId: source.id, fetchedAt: now })) };
-    }
-    return { articles: seedArticles.map((a) => ({ ...a, sourceId: source.id, fetchedAt: now })) };
+  async fetch() {
+    return {};
   },
 };

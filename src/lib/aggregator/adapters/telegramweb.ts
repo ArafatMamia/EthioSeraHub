@@ -114,7 +114,9 @@ export function parseJob(text: string, source: SourceConfig, i: number, now: str
   }
   const genericOrg = /^(vacancy announcement|new vacancy|job vacancy|job announcement|hiring)$/i.test(organization.trim());
   if (!organization || organization.length < 2 || organization === source.name || genericOrg) {
-    const plc = text.match(/\b([A-Z][\w&.\-]*(?:\s+[A-Z][\w&.\-]*)*?\s+(?:PLC|Ltd|LLC|Inc|Company|Trading|Hotel|Services|Bank|University|College|Hospital|Factory|Enterprise|Group|Agency))\b/);
+    // [ \t] instead of \s: the employer must stay on one line, otherwise the
+    // match runs across the post's line breaks into the next section.
+    const plc = text.match(/\b([A-Z][\w&.\-]*(?:[ \t]+[A-Z][\w&.\-]*)*?[ \t]+(?:PLC|Ltd|LLC|Inc|Company|Trading|Hotel|Services|Bank|University|College|Hospital|Factory|Enterprise|Group|Agency))\b/);
     if (plc) organization = plc[1].trim().slice(0, 60);
   }
   if (genericOrg) organization = "";

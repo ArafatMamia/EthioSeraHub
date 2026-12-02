@@ -1,10 +1,51 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { Job } from "@/data/jobs";
+import type { Article } from "@/data/news";
+import { countdownLabel, jobEmployer } from "@/data/jobs";
+
+type BotStatus = {
+  configured: boolean;
+  mode: string;
+  webhookUrl: string;
+  pendingUpdates: number;
+  lastError: string | null;
+  subscribers: number;
+  secretProtected: boolean;
+};
+
+const BOT_HANDLE = "@EthioSeraHubBot";
+const BOT_LINK = "https://t.me/EthioSeraHubBot";
 
 export default function AlertsPage() {
   const [paused, setPaused] = useState(false);
   const [toast, setToast] = useState(false);
   const [notice, setNotice] = useState(false);
+  const [status, setStatus] = useState<BotStatus | null>(null);
+  const [liveJobs, setLiveJobs] = useState<Job[]>([]);
+  const [liveArticles, setLiveArticles] = useState<Article[]>([]);
+
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      try {
+        const [s, j, n] = await Promise.all([
+          fetch("/api/telegram/webhook", { cache: "no-store" }).then((r) => r.json()),
+          fetch("/api/jobs", { cache: "no-store" }).then((r) => r.json()),
+          fetch("/api/articles", { cache: "no-store" }).then((r) => r.json()),
+        ]);
+        if (!live) return;
+        setStatus(s);
+        setLiveJobs(Array.isArray(j?.jobs) ? j.jobs : []);
+        setLiveArticles(Array.isArray(n?.articles) ? n.articles : []);
+      } catch {
+        /* the page still renders with "Reading live data…" */
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, []);
 
   const handleTest = () => {
     setToast(true);
@@ -14,6 +55,13 @@ export default function AlertsPage() {
     setNotice(true);
     setTimeout(() => setNotice(false), 3000);
   };
+
+  const connected = Boolean(status?.configured) && !status?.lastError;
+  const itJobs = liveJobs.filter((j) => /information technology/i.test(j.category)).length;
+  const ngoJobs = liveJobs.filter((j) => /development and ngo/i.test(j.category)).length;
+  const topJobs = liveJobs.slice(0, 3);
+  const topNews = liveArticles.slice(0, 2);
+  const today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
   return (
     <div className="min-h-screen bg-[#faf8ff] text-[#131b2e]">
@@ -43,14 +91,18 @@ export default function AlertsPage() {
                 <div className="flex items-center gap-2 bg-[#f2f3ff] p-3 rounded-xl">
                   <div className="relative flex items-center justify-center w-10 h-10 rounded-lg bg-white text-[#003820]">
                     <span className="material-symbols-outlined text-[24px]">send</span>
-                    <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[#95d4ac]" />
+                    <span className={`absolute top-1 right-1 w-2.5 h-2.5 rounded-full ${connected ? "bg-[#95d4ac]" : "bg-[#c0c9c0]"}`} />
                   </div>
                   <div className="flex flex-col pr-2">
                     <div className="flex items-center gap-1 text-sm text-[#131b2e]">
-                      <span>Connected: <strong>@Abebe_Tech</strong></span>
+                      <span>Connected: <strong>{BOT_HANDLE}</strong></span>
                       <span className="material-symbols-outlined text-[16px] text-[#003820]">verified</span>
                     </div>
-                    <span className="text-xs text-[#404942]">UID: #892134 • 99.98% Latency &lt; 2s</span>
+                    <span className="text-xs text-[#404942]">
+                      {status
+                        ? `${status.subscribers} subscriber${status.subscribers === 1 ? "" : "s"} • ${status.mode} mode`
+                        : "Reading live status…"}
+                    </span>
                   </div>
                   <div className="flex items-center gap-1 pl-2">
                     <button
@@ -70,12 +122,19 @@ export default function AlertsPage() {
               <div className="mt-4 pt-3 flex flex-wrap items-center justify-between gap-2 bg-[#f2f3ff]/70 px-4 py-2 rounded-lg">
                 <div className="flex items-center gap-2 text-[#131b2e]">
                   <span className="material-symbols-outlined text-[#003820] text-[18px]">check_circle</span>
-                  <span className="text-sm font-semibold">Telegram Bot Status: Connected to @Abebe_Tech (ID: #892134) • Notifications Active ✓</span>
+                  <span className="text-sm font-semibold">
+                    Telegram Bot Status:{" "}
+                    {status
+                      ? status.configured
+                        ? `Connected to ${BOT_HANDLE} • ${status.lastError ? "Needs attention" : "Notifications Active ✓"}`
+                        : "Token missing — add TELEGRAM_BOT_TOKEN to go live"
+                      : "Reading live status…"}
+                  </span>
                 </div>
                 <div className="flex items-center gap-4 text-sm text-[#404942]">
                   <span>Channel: <strong className="text-[#131b2e]">Direct Secure Bot</strong></span>
-                  <span>Delivery rate: <strong className="text-[#0f5132]">Sub-60s</strong></span>
-                  <span>Next Digest: <strong className="text-[#131b2e]">Tomorrow, 08:00 AM EAT</strong></span>
+                  <span>Mode: <strong className="text-[#0f5132]">{status ? status.mode : "…"}</strong></span>
+                  <span>Subscribers: <strong className="text-[#131b2e]">{status ? status.subscribers : "…"}</strong></span>
                 </div>
               </div>
             </div>
@@ -95,7 +154,7 @@ export default function AlertsPage() {
                         <span className="text-xs text-[#0f5132] font-semibold">@EthioSeraHubBot</span>
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-[#e2e7ff] text-xs text-[#404942]">v2.4 Live</span>
+                    <span className="px-2 py-0.5 rounded-full bg-[#e2e7ff] text-xs text-[#404942]">Live</span>
                   </div>
                   <div className="bg-[#f2f3ff] p-4 rounded-xl flex items-center gap-4 mb-4">
                     <div className="w-24 h-24 bg-white p-2 rounded-lg flex-shrink-0 flex items-center justify-center shadow-sm">
@@ -112,8 +171,8 @@ export default function AlertsPage() {
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-semibold text-[#131b2e]">Instant Mobile Link</div>
                       <p className="text-xs text-[#404942] mt-0.5">Scan to pair or open directly in Telegram app.</p>
-                      <a className="mt-2 inline-flex items-center gap-1 text-xs text-[#003820] hover:underline break-all" href="https://t.me/EthioSeraHubBot?start=user_892134" target="_blank">
-                        <span>t.me/EthioSeraHubBot?start=user_892134</span>
+                      <a className="mt-2 inline-flex items-center gap-1 text-xs text-[#003820] hover:underline break-all" href={BOT_LINK} target="_blank">
+                        <span>t.me/EthioSeraHubBot</span>
                         <span className="material-symbols-outlined text-[13px]">open_in_new</span>
                       </a>
                     </div>
@@ -128,7 +187,7 @@ export default function AlertsPage() {
                           <span className="text-sm font-medium text-[#131b2e]">Instant Push Notification</span>
                           <span className="px-1.5 py-0.5 bg-[#b0f1c7] text-[#0f5132] rounded text-[10px] font-bold">Fastest</span>
                         </div>
-                        <p className="text-xs text-[#404942]">Fires within 60 seconds of post ingestion across 48 verified channels.</p>
+                        <p className="text-xs text-[#404942]">Fires as soon as a post is ingested from any enabled channel.</p>
                       </div>
                     </label>
                     <label className="flex items-start gap-3 p-3 rounded-lg hover:bg-[#f2f3ff] cursor-pointer transition-colors">
@@ -171,27 +230,27 @@ export default function AlertsPage() {
                     <span>Send Test Notification to my Telegram</span>
                   </button>
                   {toast && (
-                    <div className="mt-2 text-center text-xs text-[#0f5132]">✓ Ping dispatched! Check your Telegram conversation.</div>
+                    <div className="mt-2 text-center text-xs text-[#0f5132]">Open {BOT_HANDLE} and send /start to receive alerts.</div>
                   )}
                 </div>
                 {/* Telemetry */}
                 <div className="bg-white rounded-xl p-4 shadow-sm">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-[10px] uppercase tracking-wider text-[#707971]">Telemetry Pipeline</span>
-                    <span className="text-xs text-[#0f5132] font-semibold">Live Socket</span>
+                    <span className="text-xs text-[#0f5132] font-semibold">{connected ? "Live Socket" : "Offline"}</span>
                   </div>
                   <div className="grid grid-cols-3 gap-2 text-center">
                     <div className="bg-[#f2f3ff] p-2 rounded-lg">
-                      <span className="text-lg font-bold text-[#131b2e] block">42</span>
-                      <span className="text-[10px] text-[#404942]">Delivered Today</span>
+                      <span className="text-lg font-bold text-[#131b2e] block">{liveJobs.length}</span>
+                      <span className="text-[10px] text-[#404942]">Live Jobs</span>
                     </div>
                     <div className="bg-[#f2f3ff] p-2 rounded-lg">
-                      <span className="text-lg font-bold text-[#003820] block">0.8s</span>
-                      <span className="text-[10px] text-[#404942]">Avg Bot Latency</span>
+                      <span className="text-lg font-bold text-[#003820] block">{liveArticles.length}</span>
+                      <span className="text-[10px] text-[#404942]">Headlines</span>
                     </div>
                     <div className="bg-[#f2f3ff] p-2 rounded-lg">
-                      <span className="text-lg font-bold text-[#904d00] block">0</span>
-                      <span className="text-[10px] text-[#404942]">Dropped Pings</span>
+                      <span className="text-lg font-bold text-[#904d00] block">{status ? status.subscribers : "…"}</span>
+                      <span className="text-[10px] text-[#404942]">Subscribers</span>
                     </div>
                   </div>
                 </div>
@@ -205,7 +264,7 @@ export default function AlertsPage() {
                       <h2 className="text-lg font-bold text-[#131b2e]" style={{ fontFamily: "Plus Jakarta Sans, sans-serif" }}>Custom Alert Triggers</h2>
                       <p className="text-xs text-[#404942]">Granular matchers listening across national boards and channels.</p>
                     </div>
-                    <span className="px-2.5 py-1 rounded-full bg-[#b0f1c7] text-[#0f5132] text-xs font-semibold">3 Active Rules</span>
+                    <span className="px-2.5 py-1 rounded-full bg-[#b0f1c7] text-[#0f5132] text-xs font-semibold">3 Focus Areas</span>
                   </div>
                   <div className="space-y-3 mb-6">
                     {/* Rule A */}
@@ -216,7 +275,7 @@ export default function AlertsPage() {
                           <span className="text-sm font-bold text-[#131b2e]">Software Engineering &amp; IT</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <span className="px-2 py-0.5 rounded bg-white text-[#0f5132] text-[11px] font-semibold">14 matches / wk</span>
+                          <span className="px-2 py-0.5 rounded bg-white text-[#0f5132] text-[11px] font-semibold">{itJobs} live</span>
                           <button className="text-[#707971] hover:text-[#131b2e] p-1" title="Edit Rule"><span className="material-symbols-outlined text-[16px]">tune</span></button>
                         </div>
                       </div>
@@ -227,7 +286,6 @@ export default function AlertsPage() {
                       </div>
                       <div className="flex items-center justify-between mt-2 pt-1 text-[#404942] text-[11px]">
                         <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] text-[#003820]">send</span> Routed to Telegram</span>
-                        <span className="text-[11px]">Updated 2d ago</span>
                       </div>
                     </div>
                     {/* Rule B */}
@@ -238,7 +296,7 @@ export default function AlertsPage() {
                           <span className="text-sm font-bold text-[#131b2e]">NGO &amp; UN Development Opportunities</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <span className="px-2 py-0.5 rounded bg-white text-[#904d00] text-[11px] font-semibold">6 matches / wk</span>
+                          <span className="px-2 py-0.5 rounded bg-white text-[#904d00] text-[11px] font-semibold">{ngoJobs} live</span>
                           <button className="text-[#707971] hover:text-[#131b2e] p-1" title="Edit Rule"><span className="material-symbols-outlined text-[16px]">tune</span></button>
                         </div>
                       </div>
@@ -249,7 +307,6 @@ export default function AlertsPage() {
                       </div>
                       <div className="flex items-center justify-between mt-2 pt-1 text-[#404942] text-[11px]">
                         <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] text-[#003820]">send</span> Routed to Telegram + Email</span>
-                        <span className="text-[11px]">Updated 5d ago</span>
                       </div>
                     </div>
                     {/* Rule C */}
@@ -260,7 +317,7 @@ export default function AlertsPage() {
                           <span className="text-sm font-bold text-[#131b2e]">Breaking Ethiopian Economic &amp; FX News</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <span className="px-2 py-0.5 rounded bg-white text-[#93000b] text-[11px] font-semibold">22 matches / wk</span>
+                          <span className="px-2 py-0.5 rounded bg-white text-[#93000b] text-[11px] font-semibold">{liveArticles.length} live</span>
                           <button className="text-[#707971] hover:text-[#131b2e] p-1" title="Edit Rule"><span className="material-symbols-outlined text-[16px]">tune</span></button>
                         </div>
                       </div>
@@ -270,7 +327,6 @@ export default function AlertsPage() {
                       </div>
                       <div className="flex items-center justify-between mt-2 pt-1 text-[#404942] text-[11px]">
                         <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] text-[#003820]">notifications_active</span> High Priority Flash</span>
-                        <span className="text-[11px]">Updated Yesterday</span>
                       </div>
                     </div>
                   </div>
@@ -373,26 +429,40 @@ export default function AlertsPage() {
                     </div>
                     <div className="space-y-2 text-sm text-[#131b2e]">
                       <p className="font-medium">
-                        ☀️ <strong className="text-[#0f5132]">Good morning Abebe!</strong> Here is your <span className="underline decoration-[#904d00]">EthioSeraHub Daily Pulse</span> for <strong>Hidar 3, 2017</strong>:
+                        ☀️ <strong className="text-[#0f5132]">Good morning!</strong> Here is your <span className="underline decoration-[#904d00]">EthioSeraHub Daily Pulse</span> for <strong suppressHydrationWarning>{today}</strong>:
                       </p>
                       <div className="pt-1">
                         <p className="text-xs font-bold text-[#131b2e] flex items-center gap-1">💼 Top 3 Matching Jobs:</p>
-                        <ol className="list-decimal list-inside pl-1 space-y-0.5 text-xs text-[#131b2e]">
-                          <li><span className="font-semibold text-[#003820]">Cloud Architect</span> — Safaricom (95k ETB)</li>
-                          <li><span className="font-semibold text-[#003820]">M&amp;E Lead</span> — UNDP Ethiopia</li>
-                          <li><span className="font-semibold text-[#003820]">Senior Java Dev</span> — Dashen Bank</li>
-                        </ol>
+                        {topJobs.length === 0 ? (
+                          <p className="text-xs text-[#404942] pl-1">No live listings right now.</p>
+                        ) : (
+                          <ol className="list-decimal list-inside pl-1 space-y-0.5 text-xs text-[#131b2e]">
+                            {topJobs.map((job) => (
+                              <li key={job.id}>
+                                <span className="font-semibold text-[#003820]">{job.title}</span>
+                                {" — "}
+                                {jobEmployer(job) || "Employer not stated"}
+                                {countdownLabel(job.deadline) ? <span className="text-[#404942]"> ({countdownLabel(job.deadline)})</span> : null}
+                              </li>
+                            ))}
+                          </ol>
+                        )}
                       </div>
                       <div className="pt-1">
                         <p className="text-xs font-bold text-[#131b2e] flex items-center gap-1">📰 Key News You Need:</p>
-                        <ul className="list-disc list-inside pl-1 space-y-0.5 text-xs text-[#404942]">
-                          <li>NBE issues updated FX guidance</li>
-                          <li>Addis Ababa Tech Expo registration opens</li>
-                        </ul>
+                        {topNews.length === 0 ? (
+                          <p className="text-xs text-[#404942] pl-1">No headlines right now.</p>
+                        ) : (
+                          <ul className="list-disc list-inside pl-1 space-y-0.5 text-xs text-[#404942]">
+                            {topNews.map((article) => (
+                              <li key={article.id}>{article.headline}</li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
                       <div className="pt-2">
                         <div className="bg-white p-2 rounded text-[11px] text-[#404942] font-mono">
-                          👉 Tap below to view on web or reply <code className="text-[#003820] font-bold">/apply [id]</code>
+                          👉 Tap below to view on web or reply <code className="text-[#003820] font-bold">/jobs</code>
                         </div>
                       </div>
                       <div className="grid grid-cols-2 gap-1.5 pt-2">
@@ -438,7 +508,7 @@ export default function AlertsPage() {
                     <span>Save &amp; Update Notification Preferences</span>
                   </button>
                   {notice && (
-                    <div className="mt-2 p-2 rounded bg-[#f2f3ff] text-xs text-center text-[#0f5132]">Preferences synced with Telegram Webhook!</div>
+                    <div className="mt-2 p-2 rounded bg-[#f2f3ff] text-xs text-center text-[#0f5132]">The bot sends instant alerts; these cadence controls are previews.</div>
                   )}
                 </div>
                 {/* Community link */}
@@ -449,10 +519,10 @@ export default function AlertsPage() {
                     </div>
                     <div>
                       <div className="text-sm font-semibold text-[#131b2e]">Community Feed Stream</div>
-                      <div className="text-xs text-[#404942]">Over 118,000 Ethiopian professionals</div>
+                      <div className="text-xs text-[#404942]">Ethiopian professionals, one feed</div>
                     </div>
                   </div>
-                  <a className="p-2 rounded hover:bg-[#e2e7ff] text-[#003820]" href="https://t.me/EthioSeraHub" target="_blank">
+                  <a className="p-2 rounded hover:bg-[#e2e7ff] text-[#003820]" href={BOT_LINK} target="_blank">
                     <span className="material-symbols-outlined text-[20px]">arrow_outward</span>
                   </a>
                 </div>

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { botConfigured, botMode, tgApi } from "./api";
+import { handlePrivateMessage } from "./commands";
 
 /** A channel post as the bot sees it, flattened for storage. */
 export type BotPost = {
@@ -108,7 +109,7 @@ let lastSync = 0;
 let inflight: Promise<void> | null = null;
 const SYNC_INTERVAL_MS = 20000;
 
-export async function syncBotInbox(): Promise<void> {
+export async function syncBotInbox(origin?: string): Promise<void> {
   if (!botConfigured() || botMode() === "webhook") return;
   if (inflight) return inflight;
   if (Date.now() - lastSync < SYNC_INTERVAL_MS) return;
@@ -120,7 +121,9 @@ export async function syncBotInbox(): Promise<void> {
         offset,
         limit: 100,
         timeout: 0,
-        allowed_updates: ["channel_post", "edited_channel_post"],
+        // "message" carries the private /start and /jobs conversations; without
+        // it polling mode would never answer the bot's users.
+        allowed_updates: ["channel_post", "edited_channel_post", "message"],
       });
       if (Array.isArray(updates) && updates.length) {
         const posts = updates
@@ -128,6 +131,18 @@ export async function syncBotInbox(): Promise<void> {
           .map((m) => postFromMessage(m))
           .filter((p): p is BotPost => Boolean(p));
         if (posts.length) appendPosts(posts);
+
+        const messages = updates
+          .map((u) => u.message)
+          .filter((m) => m && m.chat?.type === "private");
+        for (const message of messages) {
+          try {
+            await handlePrivateMessage(message, origin);
+          } catch {
+            // One broken command must not block channel ingestion.
+          }
+        }
+
         writeJson(STATE_FILE, { lastUpdateId: Math.max(...updates.map((u) => Number(u.update_id) || 0)) });
       }
       lastSync = Date.now();

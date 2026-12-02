@@ -5,6 +5,7 @@ import { telegramAdapter } from "./adapters/telegram";
 import { telegramWebAdapter } from "./adapters/telegramweb";
 import { dedupJobs, dedupArticles } from "./dedup";
 import { getJobs, saveJobs, getArticles, saveArticles, activeJobs, sanitizeText } from "@/lib/store";
+import { syncBotInbox } from "@/lib/telegram/inbox";
 import type { Job } from "@/data/jobs";
 import type { Article } from "@/data/news";
 import type { SourceConfig } from "./types";
@@ -20,7 +21,11 @@ function adapterFor(kind: string) {
   return ADAPTERS[kind];
 }
 
-export async function runAggregation(pillar?: "jobs" | "news") {
+export async function runAggregation(pillar?: "jobs" | "news", origin?: string) {
+  // Bot updates first: channel posts land in the inbox the adapters read, and
+  // private commands are answered with links back to this origin.
+  await syncBotInbox(origin);
+
   const sources = enabledSources(pillar);
   const allJobs: Job[] = [...getJobs()];
   const allArticles: Article[] = [...getArticles()];
