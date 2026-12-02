@@ -1,5 +1,5 @@
 import type { SourceAdapter, SourceConfig, RawArticle, RawJob } from "../types";
-import { htmlToText } from "@/lib/text";
+import { htmlToText, normalizeDescription } from "@/lib/text";
 import { botConfigured } from "@/lib/telegram/api";
 import { postsForChannel, syncBotInbox, botPostDate, type BotPost } from "@/lib/telegram/inbox";
 import { cacheTelegramPhoto } from "@/lib/telegram/media";
@@ -150,7 +150,8 @@ export function parseJob(text: string, source: SourceConfig, i: number, now: str
     id: `${source.id}-tw-${msgId}`,
     title,
     organization,
-    description: text.slice(0, 1500),
+    description: normalizeDescription(text.slice(0, 1500))
+      .replace(/\s+(Job Type:|Work Location:|Location:|Salary(?:\/Compensation)?:|Compensation:|Deadline:|Description\s*:|Education:|Experience:|Skills:|Requirements:|Responsibilities:|Qualifications:)/g, "\n$1"),
     category,
     location,
     region: "",

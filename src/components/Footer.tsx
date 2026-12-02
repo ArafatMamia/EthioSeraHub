@@ -13,16 +13,17 @@ export default function Footer() {
         <div>
           <div className="font-semibold mb-2">Explore</div>
           <ul className="space-y-1 text-sm" style={{ color: "var(--muted)" }}>
-            <li>Jobs</li>
-            <li>News</li>
-            <li>Saved</li>
+            <li><Link href="/jobs" className="hover:text-primary transition-colors">Jobs</Link></li>
+            <li><Link href="/news" className="hover:text-primary transition-colors">News</Link></li>
+            <li><Link href="/saved" className="hover:text-primary transition-colors">Saved</Link></li>
+            <li><Link href="/sources" className="hover:text-primary transition-colors">Sources</Link></li>
           </ul>
         </div>
         <div>
           <div className="font-semibold mb-2">Trust & Policy</div>
           <ul className="space-y-1 text-sm" style={{ color: "var(--muted)" }}>
-            <li>Source transparency</li>
-            <li>Report fake jobs</li>
+            <li><Link href="/sources" className="hover:text-primary transition-colors">Source transparency</Link></li>
+            <li><Link href="/alerts" className="hover:text-primary transition-colors">Report fake jobs</Link></li>
             <li><Link href="/privacy" className="hover:text-primary transition-colors">Privacy policy</Link></li>
             <li><Link href="/terms" className="hover:text-primary transition-colors">Terms of service</Link></li>
           </ul>

@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Job } from "@/data/jobs";
 import type { Article } from "@/data/news";
 import { condenseHeadline, presentSummary } from "@/lib/news-quality";
+import { normalizeDescription } from "@/lib/text";
 import jobsSnapshot from "@/data/snapshot/jobs.json";
 import articlesSnapshot from "@/data/snapshot/articles.json";
 
@@ -32,6 +33,9 @@ function sanitizeJob(j: any): any {
   for (const k of Object.keys(out)) {
     if (typeof out[k] === "string") out[k] = sanitizeText(out[k]);
     else if (Array.isArray(out[k])) out[k] = out[k].map((x: any) => (typeof x === "string" ? sanitizeText(x) : x));
+  }
+  if (typeof out.description === "string") {
+    out.description = normalizeDescription(out.description).replace(/\s+(Job Type:|Work Location:|Location:|Salary(?:\/Compensation)?:|Compensation:|Deadline:|Description\s*:|Education:|Experience:|Skills:|Requirements:|Responsibilities:|Qualifications:)/g, "\n$1");
   }
   return out;
 }
