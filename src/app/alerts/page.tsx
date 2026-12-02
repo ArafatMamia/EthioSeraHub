@@ -1,0 +1,466 @@
+"use client";
+import { useState } from "react";
+
+export default function AlertsPage() {
+  const [paused, setPaused] = useState(false);
+  const [toast, setToast] = useState(false);
+  const [notice, setNotice] = useState(false);
+
+  const handleTest = () => {
+    setToast(true);
+    setTimeout(() => setToast(false), 3500);
+  };
+  const handleSave = () => {
+    setNotice(true);
+    setTimeout(() => setNotice(false), 3000);
+  };
+
+  return (
+    <div className="min-h-screen bg-[#faf8ff] text-[#131b2e]">
+      <main className="w-full pt-24">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 py-6">
+          <div className="flex flex-col w-full">
+            {/* Top Command & Connection Matrix */}
+            <div className="relative overflow-hidden rounded-xl bg-white p-6 shadow-sm mb-6">
+              <div className="absolute -right-16 -top-16 w-96 h-96 rounded-full bg-gradient-to-br from-[#b0f1c7]/30 to-[#f2f3ff] pointer-events-none blur-3xl" />
+              <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="max-w-3xl">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#b0f1c7] text-[#0f5132] text-[11px] font-semibold uppercase tracking-wider">
+                      <span className="material-symbols-outlined text-[14px]">bolt</span> Real-Time Webhook Engine
+                    </span>
+                    <span className="text-[#c0c9c0]">•</span>
+                    <span className="text-[11px] text-[#404942]">East Africa Time (UTC+3)</span>
+                  </div>
+                  <h1 className="text-2xl md:text-3xl font-bold text-[#131b2e] tracking-tight" style={{ fontFamily: "Plus Jakarta Sans, sans-serif" }}>
+                    Personalized Alerts &amp; Telegram Bot Integration
+                  </h1>
+                  <p className="text-sm text-[#404942] mt-1">
+                    Configure instant notification triggers, connect your Telegram account (<code className="bg-[#f2f3ff] text-[#0f5132] px-1.5 py-0.5 rounded font-semibold text-xs">@EthioSeraHubBot</code>), and customize your daily morning digest.
+                  </p>
+                </div>
+                {/* Sync Health Pill */}
+                <div className="flex items-center gap-2 bg-[#f2f3ff] p-3 rounded-xl">
+                  <div className="relative flex items-center justify-center w-10 h-10 rounded-lg bg-white text-[#003820]">
+                    <span className="material-symbols-outlined text-[24px]">send</span>
+                    <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[#95d4ac]" />
+                  </div>
+                  <div className="flex flex-col pr-2">
+                    <div className="flex items-center gap-1 text-sm text-[#131b2e]">
+                      <span>Connected: <strong>@Abebe_Tech</strong></span>
+                      <span className="material-symbols-outlined text-[16px] text-[#003820]">verified</span>
+                    </div>
+                    <span className="text-xs text-[#404942]">UID: #892134 • 99.98% Latency &lt; 2s</span>
+                  </div>
+                  <div className="flex items-center gap-1 pl-2">
+                    <button
+                      onClick={() => setPaused(!paused)}
+                      className={`px-3 py-1 rounded text-xs font-semibold transition-colors ${paused ? "bg-[#fe932c] text-[#663500]" : "bg-[#f2f3ff] hover:bg-[#e2e7ff] text-[#131b2e]"}`}
+                      type="button"
+                    >
+                      {paused ? "Resume" : "Pause"}
+                    </button>
+                    <button className="p-1 rounded text-[#707971] hover:text-[#ba1a1a] hover:bg-[#ffdad6]/20 transition-colors" title="Disconnect Account" type="button">
+                      <span className="material-symbols-outlined text-[18px]">power_settings_new</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              {/* Active Banner Substrip */}
+              <div className="mt-4 pt-3 flex flex-wrap items-center justify-between gap-2 bg-[#f2f3ff]/70 px-4 py-2 rounded-lg">
+                <div className="flex items-center gap-2 text-[#131b2e]">
+                  <span className="material-symbols-outlined text-[#003820] text-[18px]">check_circle</span>
+                  <span className="text-sm font-semibold">Telegram Bot Status: Connected to @Abebe_Tech (ID: #892134) • Notifications Active ✓</span>
+                </div>
+                <div className="flex items-center gap-4 text-sm text-[#404942]">
+                  <span>Channel: <strong className="text-[#131b2e]">Direct Secure Bot</strong></span>
+                  <span>Delivery rate: <strong className="text-[#0f5132]">Sub-60s</strong></span>
+                  <span>Next Digest: <strong className="text-[#131b2e]">Tomorrow, 08:00 AM EAT</strong></span>
+                </div>
+              </div>
+            </div>
+
+            {/* Primary 3-Column Dashboard Matrix */}
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+              {/* CARD 1 */}
+              <div className="xl:col-span-4 flex flex-col gap-6">
+                <div className="bg-white rounded-xl p-6 shadow-sm">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-lg bg-[#f2f3ff] flex items-center justify-center text-[#003820]">
+                        <span className="material-symbols-outlined text-[20px]">smart_toy</span>
+                      </div>
+                      <div>
+                        <h2 className="text-lg font-bold text-[#131b2e]" style={{ fontFamily: "Plus Jakarta Sans, sans-serif" }}>Telegram Bot Sync</h2>
+                        <span className="text-xs text-[#0f5132] font-semibold">@EthioSeraHubBot</span>
+                      </div>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-[#e2e7ff] text-xs text-[#404942]">v2.4 Live</span>
+                  </div>
+                  <div className="bg-[#f2f3ff] p-4 rounded-xl flex items-center gap-4 mb-4">
+                    <div className="w-24 h-24 bg-white p-2 rounded-lg flex-shrink-0 flex items-center justify-center shadow-sm">
+                      <svg className="w-full h-full text-[#131b2e]" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
+                        <rect height="6" rx="1" width="6" x="2" y="2" />
+                        <rect height="6" rx="1" width="6" x="16" y="2" />
+                        <rect height="6" rx="1" width="6" x="2" y="16" />
+                        <rect fill="currentColor" height="2" width="2" x="4" y="4" />
+                        <rect fill="currentColor" height="2" width="2" x="18" y="4" />
+                        <rect fill="currentColor" height="2" width="2" x="4" y="18" />
+                        <path d="M10 2h4M10 6h1M13 6h1M10 10h4M2 10v4M6 10v1M6 13v1M14 10v4M10 14h4M18 10v2M18 14h4M10 18v4M14 18v2M14 22h4M18 18h4v4" />
+                      </svg>
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-semibold text-[#131b2e]">Instant Mobile Link</div>
+                      <p className="text-xs text-[#404942] mt-0.5">Scan to pair or open directly in Telegram app.</p>
+                      <a className="mt-2 inline-flex items-center gap-1 text-xs text-[#003820] hover:underline break-all" href="https://t.me/EthioSeraHubBot?start=user_892134" target="_blank">
+                        <span>t.me/EthioSeraHubBot?start=user_892134</span>
+                        <span className="material-symbols-outlined text-[13px]">open_in_new</span>
+                      </a>
+                    </div>
+                  </div>
+                  {/* Cadence */}
+                  <div className="space-y-2 mb-4">
+                    <label className="block text-sm font-semibold text-[#131b2e]">Alert Delivery Cadence</label>
+                    <label className="flex items-start gap-3 p-3 rounded-lg bg-[#f2f3ff] hover:bg-[#e2e7ff] cursor-pointer transition-colors">
+                      <input defaultChecked className="mt-1 accent-[#0f5132]" name="delivery_cadence" type="radio" value="instant" />
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm font-medium text-[#131b2e]">Instant Push Notification</span>
+                          <span className="px-1.5 py-0.5 bg-[#b0f1c7] text-[#0f5132] rounded text-[10px] font-bold">Fastest</span>
+                        </div>
+                        <p className="text-xs text-[#404942]">Fires within 60 seconds of post ingestion across 48 verified channels.</p>
+                      </div>
+                    </label>
+                    <label className="flex items-start gap-3 p-3 rounded-lg hover:bg-[#f2f3ff] cursor-pointer transition-colors">
+                      <input className="mt-1 accent-[#0f5132]" name="delivery_cadence" type="radio" value="hourly" />
+                      <div className="flex-1">
+                        <span className="text-sm font-medium text-[#131b2e]">Hourly Consolidated Batch</span>
+                        <p className="text-xs text-[#404942]">Batched alerts delivered at the top of the hour to minimize noise.</p>
+                      </div>
+                    </label>
+                    <label className="flex items-start gap-3 p-3 rounded-lg hover:bg-[#f2f3ff] cursor-pointer transition-colors">
+                      <input className="mt-1 accent-[#0f5132]" name="delivery_cadence" type="radio" value="twice_daily" />
+                      <div className="flex-1">
+                        <span className="text-sm font-medium text-[#131b2e]">Twice Daily Briefing</span>
+                        <p className="text-xs text-[#404942]">Morning (08:00 AM) and Evening (06:00 PM) East Africa Time.</p>
+                      </div>
+                    </label>
+                  </div>
+                  {/* Quiet Hours */}
+                  <div className="bg-[#f2f3ff] p-3 rounded-xl mb-4">
+                    <div className="flex items-center justify-between mb-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="material-symbols-outlined text-[18px] text-[#404942]">bedtime</span>
+                        <span className="text-sm font-semibold text-[#131b2e]">Quiet Hours (DND)</span>
+                      </div>
+                      <label className="relative inline-flex items-center cursor-pointer">
+                        <input defaultChecked className="sr-only peer" type="checkbox" />
+                        <div className="w-9 h-5 bg-[#c0c9c0] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#0f5132]" />
+                      </label>
+                    </div>
+                    <p className="text-xs text-[#404942]">
+                      Mute notifications between <strong className="text-[#131b2e]">10:00 PM – 7:00 AM (EAT)</strong>. Critical breaking alerts still accumulate silently.
+                    </p>
+                  </div>
+                  <button
+                    onClick={handleTest}
+                    className="w-full flex items-center justify-center gap-2 bg-[#f2f3ff] hover:bg-[#e2e7ff] text-[#131b2e] py-2.5 px-4 rounded-lg text-sm font-semibold transition-all active:scale-[0.99]"
+                    type="button"
+                  >
+                    <span className="material-symbols-outlined text-[18px] text-[#003820]">send_and_archive</span>
+                    <span>Send Test Notification to my Telegram</span>
+                  </button>
+                  {toast && (
+                    <div className="mt-2 text-center text-xs text-[#0f5132]">✓ Ping dispatched! Check your Telegram conversation.</div>
+                  )}
+                </div>
+                {/* Telemetry */}
+                <div className="bg-white rounded-xl p-4 shadow-sm">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[10px] uppercase tracking-wider text-[#707971]">Telemetry Pipeline</span>
+                    <span className="text-xs text-[#0f5132] font-semibold">Live Socket</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="bg-[#f2f3ff] p-2 rounded-lg">
+                      <span className="text-lg font-bold text-[#131b2e] block">42</span>
+                      <span className="text-[10px] text-[#404942]">Delivered Today</span>
+                    </div>
+                    <div className="bg-[#f2f3ff] p-2 rounded-lg">
+                      <span className="text-lg font-bold text-[#003820] block">0.8s</span>
+                      <span className="text-[10px] text-[#404942]">Avg Bot Latency</span>
+                    </div>
+                    <div className="bg-[#f2f3ff] p-2 rounded-lg">
+                      <span className="text-lg font-bold text-[#904d00] block">0</span>
+                      <span className="text-[10px] text-[#404942]">Dropped Pings</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* CARD 2 */}
+              <div className="xl:col-span-5 flex flex-col gap-6">
+                <div className="bg-white rounded-xl p-6 shadow-sm">
+                  <div className="flex items-center justify-between mb-4">
+                    <div>
+                      <h2 className="text-lg font-bold text-[#131b2e]" style={{ fontFamily: "Plus Jakarta Sans, sans-serif" }}>Custom Alert Triggers</h2>
+                      <p className="text-xs text-[#404942]">Granular matchers listening across national boards and channels.</p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-full bg-[#b0f1c7] text-[#0f5132] text-xs font-semibold">3 Active Rules</span>
+                  </div>
+                  <div className="space-y-3 mb-6">
+                    {/* Rule A */}
+                    <div className="p-4 bg-[#f2f3ff] rounded-xl hover:bg-[#e2e7ff] transition-colors">
+                      <div className="flex items-start justify-between gap-2 mb-1">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#003820]" />
+                          <span className="text-sm font-bold text-[#131b2e]">Software Engineering &amp; IT</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="px-2 py-0.5 rounded bg-white text-[#0f5132] text-[11px] font-semibold">14 matches / wk</span>
+                          <button className="text-[#707971] hover:text-[#131b2e] p-1" title="Edit Rule"><span className="material-symbols-outlined text-[16px]">tune</span></button>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#404942] mt-1">
+                        <span className="bg-white px-2 py-0.5 rounded text-[11px] text-[#131b2e]">Addis Ababa or Remote</span>
+                        <span className="bg-white px-2 py-0.5 rounded text-[11px] text-[#131b2e]">Min: 50,000 ETB</span>
+                        <span className="bg-white px-2 py-0.5 rounded text-[11px] text-[#707971]">Excludes: Internship</span>
+                      </div>
+                      <div className="flex items-center justify-between mt-2 pt-1 text-[#404942] text-[11px]">
+                        <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] text-[#003820]">send</span> Routed to Telegram</span>
+                        <span className="text-[11px]">Updated 2d ago</span>
+                      </div>
+                    </div>
+                    {/* Rule B */}
+                    <div className="p-4 bg-[#f2f3ff] rounded-xl hover:bg-[#e2e7ff] transition-colors">
+                      <div className="flex items-start justify-between gap-2 mb-1">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#904d00]" />
+                          <span className="text-sm font-bold text-[#131b2e]">NGO &amp; UN Development Opportunities</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="px-2 py-0.5 rounded bg-white text-[#904d00] text-[11px] font-semibold">6 matches / wk</span>
+                          <button className="text-[#707971] hover:text-[#131b2e] p-1" title="Edit Rule"><span className="material-symbols-outlined text-[16px]">tune</span></button>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#404942] mt-1">
+                        <span className="bg-white px-2 py-0.5 rounded text-[11px] text-[#131b2e]">Orgs: UNDP, UNICEF, WHO</span>
+                        <span className="bg-white px-2 py-0.5 rounded text-[11px] text-[#131b2e]">Grade: P3 / NO-B+</span>
+                        <span className="bg-white px-2 py-0.5 rounded text-[11px] text-[#131b2e]">Nationwide</span>
+                      </div>
+                      <div className="flex items-center justify-between mt-2 pt-1 text-[#404942] text-[11px]">
+                        <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] text-[#003820]">send</span> Routed to Telegram + Email</span>
+                        <span className="text-[11px]">Updated 5d ago</span>
+                      </div>
+                    </div>
+                    {/* Rule C */}
+                    <div className="p-4 bg-[#f2f3ff] rounded-xl hover:bg-[#e2e7ff] transition-colors">
+                      <div className="flex items-start justify-between gap-2 mb-1">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2.5 h-2.5 rounded-full bg-[#680005]" />
+                          <span className="text-sm font-bold text-[#131b2e]">Breaking Ethiopian Economic &amp; FX News</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <span className="px-2 py-0.5 rounded bg-white text-[#93000b] text-[11px] font-semibold">22 matches / wk</span>
+                          <button className="text-[#707971] hover:text-[#131b2e] p-1" title="Edit Rule"><span className="material-symbols-outlined text-[16px]">tune</span></button>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#404942] mt-1">
+                        <span className="bg-white px-2 py-0.5 rounded text-[11px] text-[#131b2e]">@TikvahEthiopia, National Bank</span>
+                        <span className="bg-white px-2 py-0.5 rounded text-[11px] text-[#131b2e]">Keywords: FX rate, Birr, CBE, Directive</span>
+                      </div>
+                      <div className="flex items-center justify-between mt-2 pt-1 text-[#404942] text-[11px]">
+                        <span className="flex items-center gap-1"><span className="material-symbols-outlined text-[14px] text-[#003820]">notifications_active</span> High Priority Flash</span>
+                        <span className="text-[11px]">Updated Yesterday</span>
+                      </div>
+                    </div>
+                  </div>
+                  {/* Create new rule form */}
+                  <div className="bg-[#f2f3ff] p-4 rounded-xl">
+                    <div className="flex items-center justify-between mb-3">
+                      <h3 className="text-lg font-bold text-[#131b2e] flex items-center gap-1" style={{ fontFamily: "Plus Jakarta Sans, sans-serif" }}>
+                        <span className="material-symbols-outlined text-[20px] text-[#003820]">add_circle</span> Create New Alert Rule
+                      </h3>
+                      <span className="text-xs text-[#404942]">Live Parser Sync</span>
+                    </div>
+                    <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#131b2e] mb-1">Target Keywords or Title</label>
+                        <input className="w-full bg-white px-3 py-2 rounded text-sm text-[#131b2e] placeholder:text-[#707971] outline-none" placeholder="e.g. Senior Data Analyst, Python, Agritech" type="text" />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-[#131b2e] mb-1">Excluded Negative Terms</label>
+                          <input className="w-full bg-white px-3 py-2 rounded text-sm text-[#131b2e] placeholder:text-[#707971] outline-none" placeholder="e.g. Unpaid, 0-year, Driver" type="text" />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-[#131b2e] mb-1">Sector Classification</label>
+                          <select defaultValue="Information Technology & Telecom" className="w-full bg-white px-3 py-2 rounded text-sm text-[#131b2e] outline-none">
+                            <option>Banking, Finance &amp; FinTech</option>
+                            <option>Information Technology &amp; Telecom</option>
+                            <option>NGO, UN &amp; Civic Development</option>
+                            <option>Healthcare &amp; Pharmaceuticals</option>
+                            <option>Logistics, Export &amp; Manufacturing</option>
+                            <option>Government &amp; Public Sector</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-[#131b2e] mb-1">Ethiopian Region / City</label>
+                          <select defaultValue="Addis Ababa (Bole, Kazanchis, Piassa)" className="w-full bg-white px-3 py-2 rounded text-sm text-[#131b2e] outline-none">
+                            <option>Addis Ababa (Bole, Kazanchis, Piassa)</option>
+                            <option>Oromia (Sheger, Adama, Bishoftu)</option>
+                            <option>Amhara (Bahir Dar, Gondar)</option>
+                            <option>Sidama (Hawassa)</option>
+                            <option>Tigray (Mekelle)</option>
+                            <option>Somali (Jigjiga)</option>
+                            <option>Dire Dawa Free Trade Area</option>
+                            <option>Remote (Nationwide / Diaspora)</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-semibold text-[#131b2e] mb-1">Minimum Compensation (ETB)</label>
+                          <input className="w-full bg-white px-3 py-2 rounded text-sm text-[#131b2e] placeholder:text-[#707971] outline-none" placeholder="40000" type="number" />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-[#131b2e] mb-1.5">Delivery Channels for this Rule</label>
+                        <div className="flex flex-wrap items-center gap-3">
+                          <label className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded cursor-pointer">
+                            <input defaultChecked className="accent-[#0f5132]" type="checkbox" />
+                            <span className="text-xs text-[#131b2e]">Telegram Bot</span>
+                          </label>
+                          <label className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded cursor-pointer">
+                            <input className="accent-[#0f5132]" type="checkbox" />
+                            <span className="text-xs text-[#131b2e]">Email Alert</span>
+                          </label>
+                          <label className="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded cursor-pointer">
+                            <input defaultChecked className="accent-[#0f5132]" type="checkbox" />
+                            <span className="text-xs text-[#131b2e]">In-App Notification</span>
+                          </label>
+                        </div>
+                      </div>
+                      <button className="w-full mt-2 bg-[#0f5132] hover:bg-[#003820] text-white py-2 rounded-lg text-sm font-semibold transition-colors flex items-center justify-center gap-1" type="submit">
+                        <span className="material-symbols-outlined text-[18px]">save</span>
+                        <span>Register Trigger Rule</span>
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+
+              {/* CARD 3 */}
+              <div className="xl:col-span-3 flex flex-col gap-6">
+                <div className="bg-white rounded-xl p-6 shadow-sm">
+                  <div className="flex items-center justify-between mb-3">
+                    <div>
+                      <h2 className="text-lg font-bold text-[#131b2e]" style={{ fontFamily: "Plus Jakarta Sans, sans-serif" }}>Daily Pulse Preview</h2>
+                      <p className="text-xs text-[#404942]">Morning telegram delivery at 08:00 AM EAT</p>
+                    </div>
+                    <span className="material-symbols-outlined text-[#904d00] text-[24px]">sunny</span>
+                  </div>
+                  {/* Telegram mockup */}
+                  <div className="relative bg-[#f2f3ff] rounded-2xl p-4 mb-4 overflow-hidden shadow-sm">
+                    <div className="flex items-center gap-2 mb-2 pb-2 bg-white/80 -mx-4 -mt-4 px-4 pt-2">
+                      <div className="w-6 h-6 rounded-full bg-[#b0f1c7] flex items-center justify-center text-[#0f5132]">
+                        <span className="material-symbols-outlined text-[14px]">smart_toy</span>
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-xs font-bold text-[#131b2e] truncate">EthioSeraHub Pulse Bot</div>
+                        <div className="text-[10px] text-[#707971]">bot • official</div>
+                      </div>
+                      <span className="text-[10px] text-[#707971]">08:00 AM</span>
+                    </div>
+                    <div className="space-y-2 text-sm text-[#131b2e]">
+                      <p className="font-medium">
+                        ☀️ <strong className="text-[#0f5132]">Good morning Abebe!</strong> Here is your <span className="underline decoration-[#904d00]">EthioSeraHub Daily Pulse</span> for <strong>Hidar 3, 2017</strong>:
+                      </p>
+                      <div className="pt-1">
+                        <p className="text-xs font-bold text-[#131b2e] flex items-center gap-1">💼 Top 3 Matching Jobs:</p>
+                        <ol className="list-decimal list-inside pl-1 space-y-0.5 text-xs text-[#131b2e]">
+                          <li><span className="font-semibold text-[#003820]">Cloud Architect</span> — Safaricom (95k ETB)</li>
+                          <li><span className="font-semibold text-[#003820]">M&amp;E Lead</span> — UNDP Ethiopia</li>
+                          <li><span className="font-semibold text-[#003820]">Senior Java Dev</span> — Dashen Bank</li>
+                        </ol>
+                      </div>
+                      <div className="pt-1">
+                        <p className="text-xs font-bold text-[#131b2e] flex items-center gap-1">📰 Key News You Need:</p>
+                        <ul className="list-disc list-inside pl-1 space-y-0.5 text-xs text-[#404942]">
+                          <li>NBE issues updated FX guidance</li>
+                          <li>Addis Ababa Tech Expo registration opens</li>
+                        </ul>
+                      </div>
+                      <div className="pt-2">
+                        <div className="bg-white p-2 rounded text-[11px] text-[#404942] font-mono">
+                          👉 Tap below to view on web or reply <code className="text-[#003820] font-bold">/apply [id]</code>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5 pt-2">
+                        <button className="bg-white hover:bg-[#f2f3ff] text-[#003820] text-[11px] py-1.5 px-2 rounded font-semibold text-center transition-colors" type="button">Open Web Hub</button>
+                        <button className="bg-white hover:bg-[#f2f3ff] text-[#131b2e] text-[11px] py-1.5 px-2 rounded font-semibold text-center transition-colors" type="button">Filter Settings</button>
+                      </div>
+                    </div>
+                  </div>
+                  {/* Digest toggles */}
+                  <div className="space-y-1 mb-4">
+                    <span className="block text-sm font-semibold text-[#131b2e] mb-1">Digest Inclusions</span>
+                    <label className="flex items-center justify-between p-2 rounded hover:bg-[#f2f3ff] cursor-pointer transition-colors">
+                      <span className="text-sm text-[#131b2e] flex items-center gap-2">
+                        <span className="material-symbols-outlined text-[16px] text-[#003820]">work</span> Include Job Matches
+                      </span>
+                      <input defaultChecked className="w-4 h-4 accent-[#0f5132]" type="checkbox" />
+                    </label>
+                    <label className="flex items-center justify-between p-2 rounded hover:bg-[#f2f3ff] cursor-pointer transition-colors">
+                      <span className="text-sm text-[#131b2e] flex items-center gap-2">
+                        <span className="material-symbols-outlined text-[16px] text-[#904d00]">newspaper</span> Include Breaking News Highlights
+                      </span>
+                      <input defaultChecked className="w-4 h-4 accent-[#0f5132]" type="checkbox" />
+                    </label>
+                    <label className="flex items-center justify-between p-2 rounded hover:bg-[#f2f3ff] cursor-pointer transition-colors">
+                      <span className="text-sm text-[#131b2e] flex items-center gap-2">
+                        <span className="material-symbols-outlined text-[16px] text-[#404942]">currency_exchange</span> Include Currency Rates (ETB/USD/EUR)
+                      </span>
+                      <input defaultChecked className="w-4 h-4 accent-[#0f5132]" type="checkbox" />
+                    </label>
+                    <label className="flex items-center justify-between p-2 rounded hover:bg-[#f2f3ff] cursor-pointer transition-colors">
+                      <span className="text-sm text-[#131b2e] flex items-center gap-2">
+                        <span className="material-symbols-outlined text-[16px] text-[#680005]">gavel</span> Include Tenders &amp; Bid Alerts
+                      </span>
+                      <input className="w-4 h-4 accent-[#0f5132]" type="checkbox" />
+                    </label>
+                  </div>
+                  <button
+                    onClick={handleSave}
+                    className="w-full bg-[#0f5132] hover:bg-[#003820] text-white py-3 px-4 rounded-xl text-sm font-semibold transition-all shadow-sm active:scale-[0.99] flex items-center justify-center gap-2"
+                    type="button"
+                  >
+                    <span className="material-symbols-outlined text-[20px]">check</span>
+                    <span>Save &amp; Update Notification Preferences</span>
+                  </button>
+                  {notice && (
+                    <div className="mt-2 p-2 rounded bg-[#f2f3ff] text-xs text-center text-[#0f5132]">Preferences synced with Telegram Webhook!</div>
+                  )}
+                </div>
+                {/* Community link */}
+                <div className="bg-[#f2f3ff] rounded-xl p-4 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-[#ffdcc3] flex items-center justify-center text-[#904d00]">
+                      <span className="material-symbols-outlined text-[20px]">groups</span>
+                    </div>
+                    <div>
+                      <div className="text-sm font-semibold text-[#131b2e]">Community Feed Stream</div>
+                      <div className="text-xs text-[#404942]">Over 118,000 Ethiopian professionals</div>
+                    </div>
+                  </div>
+                  <a className="p-2 rounded hover:bg-[#e2e7ff] text-[#003820]" href="https://t.me/EthioSeraHub" target="_blank">
+                    <span className="material-symbols-outlined text-[20px]">arrow_outward</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
