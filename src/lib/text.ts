@@ -1,3 +1,13 @@
+/** Detect a content language from scraped text: Amharic (Ethiopic script),
+ *  Oromo (common Afaan Oromoo words), otherwise English. */
+export function detectLanguage(text: string): "Amharic" | "Oromo" | "English" {
+  if (/[\u1200-\u137F\u1380-\u139F\u2D80-\u2DDF]/.test(text)) return "Amharic";
+  const lower = (text || "").toLowerCase();
+  const oromoHints = ["afaan", "oromoo", "oromo", "galmee", "hojii", "barumsa", "mana", "qonna", "seera", "mootummaa"];
+  if (oromoHints.some((w) => lower.includes(w))) return "Oromo";
+  return "English";
+}
+
 /** Glyphs that introduce a bullet or a new section in scraped Ethiopian job posts. */
 const SECTION_MARKERS = /[●○◉✅✔✓★☆■□▪▫➲▶►⏳⚠⚫⚪◆◇◈•]/;
 

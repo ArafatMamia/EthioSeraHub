@@ -1,5 +1,5 @@
 import type { SourceAdapter, SourceConfig, RawArticle, RawJob } from "../types";
-import { htmlToText, normalizeDescription } from "@/lib/text";
+import { htmlToText, normalizeDescription, detectLanguage } from "@/lib/text";
 import { botConfigured } from "@/lib/telegram/api";
 import { postsForChannel, syncBotInbox, botPostDate, type BotPost } from "@/lib/telegram/inbox";
 import { cacheTelegramPhoto } from "@/lib/telegram/media";
@@ -161,7 +161,7 @@ export function parseJob(text: string, source: SourceConfig, i: number, now: str
     salary: undefined,
     deadline,
     published: new Date().toISOString().slice(0, 10),
-    language: hasEthiopic(text) ? "Amharic" : "English",
+    language: detectLanguage(text),
     arrangement,
     skills: [],
     responsibilities: [],
@@ -193,7 +193,7 @@ export async function articleFromBotPost(post: BotPost, source: SourceConfig, no
     summary: text.slice(0, 500),
     publisher: source.name,
     category: "Ethiopian News",
-    language: hasEthiopic(text) ? "Amharic" : "English",
+    language: detectLanguage(text),
     published: botPostDate(post),
     image,
     link: linkMatch ? linkMatch[0] : postUrl,
@@ -335,7 +335,7 @@ export const telegramWebAdapter: SourceAdapter = {
         summary: text.slice(0, 500),
         publisher: source.name,
         category: "Ethiopian News",
-        language: hasEthiopic(text) ? "Amharic" : "English",
+        language: detectLanguage(text),
         published,
         image,
         link: linkMatch ? linkMatch[0] : postUrl,
