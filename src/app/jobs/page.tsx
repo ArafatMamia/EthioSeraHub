@@ -2,8 +2,19 @@ import Link from "next/link";
 import { getJobs } from "@/lib/store";
 import { jobEmployer, jobSourceLabel, jobSummary } from "@/data/jobs";
 
-export default function JobsPage() {
-  const jobs = getJobs();
+const PAGE_SIZE = 24;
+
+export default async function JobsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const sp = await searchParams;
+  const allJobs = getJobs();
+  const totalPages = Math.max(1, Math.ceil(allJobs.length / PAGE_SIZE));
+  const requested = parseInt(sp?.page || "1", 10);
+  const page = Math.min(totalPages, Math.max(1, isNaN(requested) ? 1 : requested));
+  const jobs = allJobs.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
     <div className="min-h-screen bg-background text-on-surface">
@@ -25,14 +36,34 @@ export default function JobsPage() {
                   <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-tight font-extrabold">Explore Verified Vacancies in Ethiopia</h1>
                   <span className="inline-flex items-center gap-1 bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm px-2.5 py-0.5 rounded-full shadow-sm font-semibold">
                     <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping" />
-                    Live {jobs.length} Active Positions
+                    Live {allJobs.length} Active Positions
                   </span>
                 </div>
                 <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                  Real-time programmatic ingest from {jobs.length}+ verified listings across Ethiopian corporate boards, UN agencies, and Telegram channels. All verified for zero-recruitment-fee compliance.
+                  Real-time programmatic ingest from {allJobs.length}+ verified listings across Ethiopian corporate boards, UN agencies, and Telegram channels. All verified for zero-recruitment-fee compliance.
                 </p>
               </div>
               <div className="flex items-center gap-space-sm flex-wrap self-start xl:self-end">
+                <a href="https://hulum-everthing.netlify.app/tools/cv-builder" target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-3 bg-gradient-to-br from-secondary-fixed to-secondary-fixed-dim text-on-secondary-fixed px-space-md py-2.5 rounded-xl font-label-md text-label-md font-bold transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5">
+                  <span className="w-8 h-8 rounded-lg bg-on-secondary-fixed/10 flex items-center justify-center flex-shrink-0">
+                    <span className="material-symbols-outlined text-[20px]">description</span>
+                  </span>
+                  <span className="flex flex-col leading-tight text-left">
+                    <span>Build Your CV</span>
+                    <span className="text-[10px] font-medium opacity-75">Free CV builder</span>
+                  </span>
+                  <span className="material-symbols-outlined text-[16px] opacity-60 group-hover:translate-x-0.5 transition-transform">arrow_outward</span>
+                </a>
+                <a href="https://hulum-everthing.netlify.app/tools/interview-preparation" target="_blank" rel="noopener noreferrer" className="group inline-flex items-center gap-3 bg-gradient-to-br from-secondary-fixed to-secondary-fixed-dim text-on-secondary-fixed px-space-md py-2.5 rounded-xl font-label-md text-label-md font-bold transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5">
+                  <span className="w-8 h-8 rounded-lg bg-on-secondary-fixed/10 flex items-center justify-center flex-shrink-0">
+                    <span className="material-symbols-outlined text-[20px]">record_voice_over</span>
+                  </span>
+                  <span className="flex flex-col leading-tight text-left">
+                    <span>Interview Prep</span>
+                    <span className="text-[10px] font-medium opacity-75">Practice &amp; tips</span>
+                  </span>
+                  <span className="material-symbols-outlined text-[16px] opacity-60 group-hover:translate-x-0.5 transition-transform">arrow_outward</span>
+                </a>
                 <Link href="/alerts" className="inline-flex items-center gap-space-xs bg-primary text-on-primary hover:bg-primary-container px-space-md py-2 rounded-xl font-label-md text-label-md font-semibold transition-all shadow-sm active:scale-98">
                   <span className="material-symbols-outlined text-[18px]">add_alert</span>
                   <span>Create Search Alert</span>
@@ -181,7 +212,7 @@ export default function JobsPage() {
             <main className="lg:col-span-8 xl:col-span-9 flex flex-col gap-space-md order-1 lg:order-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm bg-surface-container-lowest rounded-xl px-space-md py-space-sm shadow-xs">
                 <div className="flex items-center gap-space-xs font-label-md text-label-md">
-                  <span className="text-on-surface font-bold">{jobs.length} Verified Vacancies</span>
+                  <span className="text-on-surface font-bold">{allJobs.length} Verified Vacancies</span>
                   <span className="text-outline-variant">•</span>
                   <span className="text-on-surface-variant">Live feed</span>
                 </div>
@@ -300,14 +331,35 @@ export default function JobsPage() {
                       <span className="relative inline-flex rounded-full h-3 w-3 bg-primary" />
                     </div>
                     <div className="font-body-sm text-body-sm text-on-surface-variant">
-                      <span className="font-semibold text-on-surface">Auto-Ingest Active:</span> {jobs.length} verified listings.
+                      <span className="font-semibold text-on-surface">Auto-Ingest Active:</span> {allJobs.length} verified listings.
                     </div>
                   </div>
                 </div>
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-space-sm bg-surface-container-lowest p-space-md rounded-2xl shadow-xs">
                   <span className="font-body-sm text-body-sm text-on-surface-variant">
-                    Showing <strong className="text-on-surface font-semibold">{jobs.length}</strong> positions
+                    Showing <strong className="text-on-surface font-semibold">{jobs.length}</strong> of {allJobs.length} positions (page {page} of {totalPages})
                   </span>
+                  <nav className="flex items-center gap-1" aria-label="Pagination">
+                    {page > 1 && (
+                      <Link href={`/jobs?page=${page - 1}`} className="px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-label-sm hover:bg-surface-container transition-colors">Prev</Link>
+                    )}
+                    {Array.from({ length: totalPages }, (_, i) => i + 1)
+                      .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 2)
+                      .map((p, idx, arr) => (
+                        <span key={p} className="flex items-center gap-1">
+                          {idx > 0 && arr[idx - 1] !== p - 1 && <span className="px-1 text-outline">…</span>}
+                          <Link
+                            href={`/jobs?page=${p}`}
+                            className={`px-3 py-1.5 rounded-lg font-label-sm transition-colors ${p === page ? "bg-primary text-on-primary" : "bg-surface-container-low text-on-surface hover:bg-surface-container"}`}
+                          >
+                            {p}
+                          </Link>
+                        </span>
+                      ))}
+                    {page < totalPages && (
+                      <Link href={`/jobs?page=${page + 1}`} className="px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-label-sm hover:bg-surface-container transition-colors">Next</Link>
+                    )}
+                  </nav>
                 </div>
               </div>
             </main>

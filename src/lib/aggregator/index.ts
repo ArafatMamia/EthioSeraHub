@@ -6,7 +6,7 @@ import { telegramWebAdapter } from "./adapters/telegramweb";
 import { dedupJobs, dedupArticles } from "./dedup";
 import { getJobs, saveJobs, getArticles, saveArticles, activeJobs, sanitizeText } from "@/lib/store";
 import { syncBotInbox } from "@/lib/telegram/inbox";
-import { cleanSummary, condenseHeadline, isPromotional } from "@/lib/news-quality";
+import { condenseHeadline, isPromotional, presentSummary } from "@/lib/news-quality";
 import type { Job } from "@/data/jobs";
 import type { Article } from "@/data/news";
 import type { SourceConfig } from "./types";
@@ -74,7 +74,7 @@ export async function runAggregation(pillar?: "jobs" | "news", origin?: string) 
           const article: Article = {
             id: ra.id || `${src.id}-${Date.now()}`,
             headline,
-            summary: cleanSummary(sanitizeText(ra.summary || "")),
+            summary: presentSummary(headline, sanitizeText(ra.summary || "")),
             publisher: sanitizeText(ra.publisher || src.name),
             author: ra.author,
             category: ra.category || "Ethiopian News",

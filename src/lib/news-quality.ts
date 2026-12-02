@@ -111,16 +111,61 @@ export function condenseHeadline(raw: string): string {
     if (first.length >= 25) h = first;
   }
 
-  // Some channels publish an already-truncated teaser ("… በጀት ዓመት ከ1"); drop
-  // the dangling little fragment so the card does not end on half a word.
+  // Some channels publish an already-truncated teaser ("… በጀት ዓመት ከ1",
+  // "… ጉባኤ በ"); drop the dangling little fragment so the card does not end on
+  // half a word or a bare Amharic prefix particle.
   if (!/[.!?…።፧]$/.test(h)) {
     const words = h.split(" ");
     const last = words[words.length - 1] || "";
-    if (words.length > 4 && (/^\d{1,2}$/.test(last) || (/^[A-Za-z]{1,2}$/.test(last) && last.length <= 2))) {
+    if (words.length > 4 && (/^\d{1,2}$/.test(last) || last.length <= 2)) {
       h = words.slice(0, -1).join(" ");
     }
   }
 
   h = shorten(h, MAX_HEADLINE);
   return h.replace(/\s+/g, " ").replace(/^[^\p{L}\p{N}]+/u, "").trim();
+}
+
+/** Words only, so punctuation and decoration do not break a comparison. */
+function words(s: string): string[] {
+  return s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+}
+
+/**
+ * Telegram posts repeat their headline as the first line of the body. The card
+ * already shows the headline, so the repetition makes it look doubled.
+ */
+function dropLeadingHeadline(headline: string, summary: string): string {
+  const h = words(headline);
+  if (h.length < 4) return summary;
+  let s = summary;
+  for (let pass = 0; pass < 3; pass++) {
+    const parts = s.split(/\s+/);
+    const key = words(s);
+    let n = 0;
+    while (n < h.length && n < key.length && key[n] === h[n]) n++;
+    if (n < h.length) return s; // only cut when the whole headline is at the start
+    s = parts.slice(n).join(" ").replace(/^[\s\-–—:፣,፤|.]+/u, "").trim();
+    if (!s) return "";
+  }
+  return s;
+}
+
+/** "… ጉባኤውን ጀመረ አዲስ አበባ፣ ሕዳር 22፣ 2019 (ኤፍ ኤም ሲ) የ…" → drop the dateline. */
+const BODY_DATELINE = /\s*(?:አዲስ\s*አበባ|Addis\s*Ababa)[፣,]\s*[^()]{0,40}\([^)]{1,40}\)\s*/gi;
+
+/**
+ * The body a card shows under its headline: the headline repetition and any
+ * inline dateline removed, and a cut-off teaser marked with an ellipsis instead
+ * of stopping mid-word.
+ */
+export function presentSummary(headline: string, raw: string): string {
+  let s = cleanSummary(raw || "");
+  if (!s) return "";
+  s = dropLeadingHeadline(headline || "", s);
+  s = s.replace(BODY_DATELINE, " ").replace(/\s+/g, " ").trim();
+  s = s.replace(/^[\s\-–—:፣,፤|.]+/u, "").trim();
+  if (s.length < 25) return ""; // nothing left once the headline is gone
+  if (!/[.!?…።፧][”"']?$/.test(s)) s += "…";
+  return s;
 }

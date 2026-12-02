@@ -2,10 +2,30 @@ import Link from "next/link";
 import NewsThumb from "@/components/NewsThumb";
 import { getArticles } from "@/lib/store";
 
-export default function NewsPage() {
-  const articles = getArticles();
-  const featured = articles[0];
-  const stream = articles.slice(1);
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function formatDate(value?: string): string {
+  if (!value) return "";
+  const d = new Date(value);
+  if (isNaN(d.getTime())) return value;
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}
+
+const PAGE_SIZE = 24;
+
+export default async function NewsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const sp = await searchParams;
+  const allArticles = getArticles();
+  const totalPages = Math.max(1, Math.ceil(allArticles.length / PAGE_SIZE));
+  const requested = parseInt(sp?.page || "1", 10);
+  const page = Math.min(totalPages, Math.max(1, isNaN(requested) ? 1 : requested));
+  const featured = page === 1 ? allArticles[0] : undefined;
+  const stream = page === 1
+    ? allArticles.slice(1, 1 + PAGE_SIZE)
+    : allArticles.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   return (
     <div className="min-h-screen bg-background text-on-surface">
@@ -49,7 +69,7 @@ export default function NewsPage() {
               </nav>
               <div className="flex items-center gap-2 bg-surface-container-low px-space-sm py-1 rounded-full">
                 <span className="h-2 w-2 rounded-full bg-primary-container animate-pulse" />
-                <span className="font-label-sm text-label-sm text-on-surface-variant">Ingesting from <strong>{articles.length} Verified Dispatches</strong></span>
+                <span className="font-label-sm text-label-sm text-on-surface-variant">Ingesting from <strong>{allArticles.length} Verified Dispatches</strong></span>
               </div>
             </div>
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg mb-space-lg">
@@ -60,7 +80,7 @@ export default function NewsPage() {
                 </div>
                 <h1 className="font-headline-xl text-headline-xl text-on-surface tracking-tight mb-2">Ethiopian National &amp; Economic Intelligence Wire</h1>
                 <p className="font-body-lg text-body-lg text-on-surface-variant max-w-3xl leading-relaxed">
-                  High-velocity, multi-source civic reporting synchronized from {articles.length}+ verified dispatches across Ethiopian institutions, ministries, and trusted newsrooms.
+                  High-velocity, multi-source civic reporting synchronized from {allArticles.length}+ verified dispatches across Ethiopian institutions, ministries, and trusted newsrooms.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-space-sm flex-shrink-0">
@@ -73,7 +93,7 @@ export default function NewsPage() {
             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
               <button className="bg-primary-container text-on-primary px-3.5 py-1.5 rounded-full font-label-sm text-label-sm flex items-center gap-1.5 shadow-sm flex-shrink-0">
                 <span>All News</span>
-                <span className="bg-surface-container-lowest/20 text-on-primary px-1.5 py-0.2 rounded-full text-[10px]">{articles.length}</span>
+                <span className="bg-surface-container-lowest/20 text-on-primary px-1.5 py-0.2 rounded-full text-[10px]">{allArticles.length}</span>
               </button>
               {["Macroeconomy & NBE FX", "Banking & Fintech", "Infrastructure & Energy", "Telecom & Tech", "Agriculture & Commodities"].map((c) => (
                 <button key={c} className="bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface px-3.5 py-1.5 rounded-full font-label-sm text-label-sm flex items-center gap-1.5 transition-colors flex-shrink-0">
@@ -99,7 +119,7 @@ export default function NewsPage() {
                         <span className="text-on-surface-variant font-calendar-dual text-calendar-dual">{featured.publisher}</span>
                       </div>
                       <div className="flex items-center bg-surface-container-low px-2.5 py-1 rounded-lg font-calendar-dual text-calendar-dual shadow-sm">
-                        <span className="text-on-surface-variant">{featured.published}</span>
+                        <span className="text-on-surface-variant">{formatDate(featured.published)}</span>
                       </div>
                     </div>
                     <Link href={`/news/${featured.id}`}>
@@ -113,10 +133,11 @@ export default function NewsPage() {
                         frameClassName="w-full rounded-lg mb-space-md shadow-sm"
                       />
                     )}
-                    <p className="font-body-md text-body-md text-on-surface-variant mb-space-md leading-relaxed line-clamp-4">{featured.summary}</p>
+                    {featured.summary && (
+                      <p className="font-body-md text-body-md text-on-surface-variant mb-space-md leading-relaxed line-clamp-4">{featured.summary}</p>
+                    )}
                     <div className="flex flex-wrap items-center justify-between gap-space-sm pt-space-sm">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="bg-surface-container text-on-surface-variant font-label-sm text-label-sm px-2.5 py-1 rounded-full">{featured.category}</span>
                         <span className="bg-surface-container text-on-surface-variant font-label-sm text-label-sm px-2.5 py-1 rounded-full">{featured.language}</span>
                       </div>
                       <Link href={`/news/${featured.id}`} className="flex items-center gap-1.5 bg-surface-container-low hover:bg-surface-container text-on-surface px-space-sm py-1.5 rounded-lg font-label-sm text-label-sm transition-colors">
@@ -145,7 +166,6 @@ export default function NewsPage() {
                             fit="thumb"
                             className="max-h-40"
                           />
-                          <span className="absolute top-2 left-2 bg-primary-container text-on-primary font-label-sm text-[10px] px-1.5 py-0.5 rounded font-bold uppercase">{a.category}</span>
                         </div>
                       )}
                       <div className="flex-1 flex flex-col justify-between">
@@ -154,17 +174,18 @@ export default function NewsPage() {
                             <div className="flex items-center gap-2 font-calendar-dual text-calendar-dual text-on-surface-variant">
                               <span className="font-semibold text-primary">{a.publisher}</span>
                               <span>•</span>
-                              <span>{a.published}</span>
+                              <span>{formatDate(a.published)}</span>
                             </div>
                           </div>
                           <Link href={`/news/${a.id}`}>
                             <h4 className="font-headline-sm text-headline-sm text-on-surface font-semibold mb-1 hover:text-primary cursor-pointer line-clamp-2">{a.headline}</h4>
                           </Link>
-                          <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">{a.summary}</p>
+                          {a.summary && (
+                            <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">{a.summary}</p>
+                          )}
                         </div>
                         <div className="flex items-center justify-between pt-2">
                           <div className="flex items-center gap-2">
-                            <span className="bg-surface-container-low text-on-surface-variant font-label-sm text-[11px] px-2 py-0.5 rounded">{a.category}</span>
                             <span className="bg-surface-container-low text-on-surface-variant font-label-sm text-[11px] px-2 py-0.5 rounded">{a.language}</span>
                           </div>
                           <Link href={`/news/${a.id}`} className="font-label-sm text-label-sm text-primary font-semibold flex items-center hover:underline">
@@ -176,11 +197,32 @@ export default function NewsPage() {
                   ))}
                 </div>
 
-                <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+                <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-space-sm">
                   <div className="flex items-center gap-2 font-body-sm text-body-sm text-on-surface-variant">
                     <span className="material-symbols-outlined text-primary-container text-[18px] animate-spin">sync</span>
-                    <span>Showing {articles.length} verified dispatches</span>
+                    <span>Showing {stream.length} of {allArticles.length} verified dispatches (page {page} of {totalPages})</span>
                   </div>
+                  <nav className="flex items-center gap-1" aria-label="Pagination">
+                    {page > 1 && (
+                      <Link href={`/news?page=${page - 1}`} className="px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-label-sm hover:bg-surface-container transition-colors">Prev</Link>
+                    )}
+                    {Array.from({ length: totalPages }, (_, i) => i + 1)
+                      .filter((p) => p === 1 || p === totalPages || Math.abs(p - page) <= 2)
+                      .map((p, idx, arr) => (
+                        <span key={p} className="flex items-center gap-1">
+                          {idx > 0 && arr[idx - 1] !== p - 1 && <span className="px-1 text-outline">…</span>}
+                          <Link
+                            href={`/news?page=${p}`}
+                            className={`px-3 py-1.5 rounded-lg font-label-sm transition-colors ${p === page ? "bg-primary text-on-primary" : "bg-surface-container-low text-on-surface hover:bg-surface-container"}`}
+                          >
+                            {p}
+                          </Link>
+                        </span>
+                      ))}
+                    {page < totalPages && (
+                      <Link href={`/news?page=${page + 1}`} className="px-3 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-label-sm hover:bg-surface-container transition-colors">Next</Link>
+                    )}
+                  </nav>
                 </div>
               </div>
 
@@ -230,6 +272,10 @@ export default function NewsPage() {
                       <span className="material-symbols-outlined text-[20px] text-primary-container">play_arrow</span>
                       <span>Play Now</span>
                     </button>
+                    <a href="https://hulum-everthing.netlify.app/tools/text-to-speech" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-on-primary/90 hover:text-on-primary font-label-sm text-label-sm font-semibold underline-offset-2 hover:underline">
+                      <span className="material-symbols-outlined text-[16px]">record_voice_over</span>
+                      <span>Text to Speech</span>
+                    </a>
                   </div>
                 </div>
 

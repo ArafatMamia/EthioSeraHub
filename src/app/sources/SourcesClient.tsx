@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import type { SourceConfig } from "@/lib/aggregator/types";
 import type { Article } from "@/data/news";
 
-const FOLLOW_KEY = "ethiohub:followed-sources";
+const FOLLOW_KEY = "ethiohub:followed-sources:v2";
+const LEGACY_FOLLOW_KEY = "ethiohub:followed-sources";
 
 export default function SourcesClient({ sources, articles }: { sources: SourceConfig[]; articles: Article[] }) {
   const [paused, setPaused] = useState(false);
@@ -15,6 +16,13 @@ export default function SourcesClient({ sources, articles }: { sources: SourceCo
   const [followed, setFollowed] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
+    // Drop any polluted state saved by older versions that marked every source
+    // as followed; following is a per-browser choice, never a source property.
+    try {
+      localStorage.removeItem(LEGACY_FOLLOW_KEY);
+    } catch {
+      /* storage disabled */
+    }
     try {
       const raw = localStorage.getItem(FOLLOW_KEY);
       if (raw) {

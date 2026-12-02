@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Job } from "@/data/jobs";
 import type { Article } from "@/data/news";
+import { condenseHeadline, presentSummary } from "@/lib/news-quality";
 import jobsSnapshot from "@/data/snapshot/jobs.json";
 import articlesSnapshot from "@/data/snapshot/articles.json";
 
@@ -40,6 +41,15 @@ function sanitizeArticle(a: any): any {
   const out = { ...a };
   for (const k of Object.keys(out)) {
     if (typeof out[k] === "string") out[k] = sanitizeText(out[k]);
+  }
+  // Re-apply news quality so stored/snapshot data reads as cleanly as freshly
+  // ingested data, even if it was saved by an older version of the aggregator.
+  if (typeof out.headline === "string") {
+    const cleaned = condenseHeadline(out.headline);
+    if (cleaned) out.headline = cleaned;
+  }
+  if (typeof out.summary === "string") {
+    out.summary = presentSummary(out.headline || "", out.summary);
   }
   return out;
 }
@@ -93,26 +103,44 @@ function sortByPublished<T extends { published?: string }>(items: T[]): T[] {
     .map((entry) => entry.item);
 }
 
+let jobsCache: { mtime: number; data: Job[] } | null = null;
 export function getJobs(): Job[] {
+  // Cache by file mtime so repeated navigations don't re-read/sanitize/sort
+  // the whole store on every request.
+  const p = path.join(DATA_DIR, "jobs.json");
+  let mtime = -1;
+  try { mtime = fs.statSync(p).mtimeMs; } catch { mtime = -1; }
+  if (jobsCache && jobsCache.mtime === mtime) return jobsCache.data;
   // Do not auto-seed: jobs must come from real sources only.
   const stored = readJson<Job[]>("jobs.json", []);
   const items = stored.length > 0 ? stored : (jobsSnapshot as unknown as Job[]).map(sanitizeJob);
-  return sortByPublished(items);
+  const result = sortByPublished(items);
+  jobsCache = { mtime, data: result };
+  return result;
 }
 
 export function saveJobs(jobs: Job[]) {
   writeJson("jobs.json", jobs);
+  jobsCache = null;
 }
 
+let articlesCache: { mtime: number; data: Article[] } | null = null;
 export function getArticles(): Article[] {
+  const p = path.join(DATA_DIR, "articles.json");
+  let mtime = -1;
+  try { mtime = fs.statSync(p).mtimeMs; } catch { mtime = -1; }
+  if (articlesCache && articlesCache.mtime === mtime) return articlesCache.data;
   // Do not auto-seed: news must come from real sources only.
   const stored = readJson<Article[]>("articles.json", []);
   const items = stored.length > 0 ? stored : (articlesSnapshot as unknown as Article[]).map(sanitizeArticle);
-  return sortByPublished(items);
+  const result = sortByPublished(items);
+  articlesCache = { mtime, data: result };
+  return result;
 }
 
 export function saveArticles(articles: Article[]) {
   writeJson("articles.json", articles);
+  articlesCache = null;
 }
 
 export function isExpired(deadline: string): boolean {
