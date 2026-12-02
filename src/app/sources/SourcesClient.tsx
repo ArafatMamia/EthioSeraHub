@@ -3,23 +3,23 @@ import { useEffect, useState } from "react";
 import type { SourceConfig } from "@/lib/aggregator/types";
 import type { Article } from "@/data/news";
 
-const FOLLOW_KEY = "ethiohub:followed-sources:v2";
+const FOLLOW_KEY = "ethiohub:followed-sources:v3";
 const LEGACY_FOLLOW_KEY = "ethiohub:followed-sources";
+const OLD_FOLLOW_KEY = "ethiohub:followed-sources:v2";
 
 export default function SourcesClient({ sources, articles }: { sources: SourceConfig[]; articles: Article[] }) {
   const [paused, setPaused] = useState(false);
   const [view, setView] = useState<"parsed" | "raw">("parsed");
   const [cat, setCat] = useState("all");
   const [query, setQuery] = useState("");
-  // Following is a choice, not a property of the source: nothing is followed
-  // until the visitor follows it, and the choice is remembered in this browser.
+  // Following is a per-browser choice, remembered in localStorage. By default
+  // every active source is followed so the feed is populated on first visit.
   const [followed, setFollowed] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    // Drop any polluted state saved by older versions that marked every source
-    // as followed; following is a per-browser choice, never a source property.
     try {
       localStorage.removeItem(LEGACY_FOLLOW_KEY);
+      localStorage.removeItem(OLD_FOLLOW_KEY);
     } catch {
       /* storage disabled */
     }
@@ -27,12 +27,26 @@ export default function SourcesClient({ sources, articles }: { sources: SourceCo
       const raw = localStorage.getItem(FOLLOW_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object") setFollowed(parsed as Record<string, boolean>);
+        if (parsed && typeof parsed === "object") {
+          setFollowed(parsed as Record<string, boolean>);
+          return;
+        }
+      }
+      // No saved choice yet: follow all active sources by default.
+      const all: Record<string, boolean> = {};
+      sources.forEach((s) => {
+        if (s.enabled) all[s.id] = true;
+      });
+      setFollowed(all);
+      try {
+        localStorage.setItem(FOLLOW_KEY, JSON.stringify(all));
+      } catch {
+        /* storage disabled */
       }
     } catch {
-      /* first visit, or storage disabled */
+      /* storage disabled */
     }
-  }, []);
+  }, [sources]);
 
   // Only feeds that actually ingest belong in the directory; disabled
   // placeholders have nothing to follow.

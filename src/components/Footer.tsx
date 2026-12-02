@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Footer() {
   return (
     <footer className="border-t mt-16" style={{ borderColor: "var(--border)" }}>
@@ -21,8 +23,8 @@ export default function Footer() {
           <ul className="space-y-1 text-sm" style={{ color: "var(--muted)" }}>
             <li>Source transparency</li>
             <li>Report fake jobs</li>
-            <li>Privacy policy</li>
-            <li>Terms of service</li>
+            <li><Link href="/privacy" className="hover:text-primary transition-colors">Privacy policy</Link></li>
+            <li><Link href="/terms" className="hover:text-primary transition-colors">Terms of service</Link></li>
           </ul>
         </div>
       </div>

@@ -11,7 +11,7 @@ export default function NewsCard({ article, compact }: { article: Article; compa
           <img src={article.image} alt={article.headline} className="h-full w-full object-cover" loading="lazy" />
         </div>
       )}
-      <div className="p-4">
+      <div className="p-4 text-left" dir="ltr">
         <div className="flex items-start gap-3">
           {!article.image && (
             <div className="h-12 w-12 rounded-xl shrink-0 flex items-center justify-center text-white font-bold text-xs" style={{ background: "linear-gradient(135deg, var(--eth-green), var(--eth-yellow))" }}>

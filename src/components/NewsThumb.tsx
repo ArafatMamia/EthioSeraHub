@@ -1,4 +1,7 @@
+"use client";
+
 /* eslint-disable @next/next/no-img-element */
+import { useState } from "react";
 
 type Props = {
   src: string;
@@ -17,6 +20,9 @@ type Props = {
 };
 
 export default function NewsThumb({ src, alt, className = "", frameClassName = "", fit = "thumb" }: Props) {
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+
   const image = (
     <img
       src={src}
@@ -24,6 +30,7 @@ export default function NewsThumb({ src, alt, className = "", frameClassName = "
       className={`block h-auto w-auto max-w-full object-contain ${className}`}
       loading="lazy"
       decoding="async"
+      onError={() => setFailed(true)}
     />
   );
 

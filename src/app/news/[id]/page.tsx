@@ -46,11 +46,11 @@ export default async function NewsDetail({ params }: { params: Promise<{ id: str
           </div>
 
           {/* Headline + subtitle */}
-          <div className="max-w-4xl mb-6">
+          <div className="max-w-4xl mb-6 text-left" dir="ltr">
             <h1 className="text-3xl md:text-5xl font-medium text-[#151c27] leading-[1.12] mb-4" style={{ fontFamily: "Newsreader, serif" }}>
               {article.headline}
             </h1>
-            <p className="text-lg text-[#45464c] leading-relaxed">
+                          <p className="text-lg text-[#45464c] leading-relaxed text-left" dir="ltr">
               {(article.summary || "").slice(0, 260)}{(article.summary || "").length > 260 ? "…" : ""}
             </p>
           </div>
@@ -183,7 +183,7 @@ export default async function NewsDetail({ params }: { params: Promise<{ id: str
               <span className="text-xs uppercase tracking-wider text-[#ac3400] font-semibold block mb-2">Section 01 // Summary</span>
               <h2 className="text-2xl font-medium text-[#151c27] mb-4" style={{ fontFamily: "Newsreader, serif" }}>Story Summary</h2>
               {/* Drop cap */}
-              <p className="text-base text-[#151c27] leading-relaxed mb-4">
+              <p className="text-base text-[#151c27] leading-relaxed mb-4 text-left" dir="ltr">
                 <span className="float-left text-[#151c27] text-6xl leading-[0.8] pr-3 pt-1 font-bold" style={{ fontFamily: "Newsreader, serif" }}>
                   {(article.headline || "?").charAt(0)}
                 </span>

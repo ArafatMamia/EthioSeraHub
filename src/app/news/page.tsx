@@ -123,7 +123,7 @@ export default async function NewsPage({
                       </div>
                     </div>
                     <Link href={`/news/${featured.id}`}>
-                      <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight mb-space-sm hover:text-primary transition-colors cursor-pointer line-clamp-3">{featured.headline}</h2>
+                      <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight mb-space-sm hover:text-primary transition-colors cursor-pointer line-clamp-3 text-left" dir="ltr">{featured.headline}</h2>
                     </Link>
                     {featured.image && (
                       <NewsThumb
@@ -134,7 +134,7 @@ export default async function NewsPage({
                       />
                     )}
                     {featured.summary && (
-                      <p className="font-body-md text-body-md text-on-surface-variant mb-space-md leading-relaxed line-clamp-4">{featured.summary}</p>
+                      <p className="font-body-md text-body-md text-on-surface-variant mb-space-md leading-relaxed line-clamp-4 text-left" dir="ltr">{featured.summary}</p>
                     )}
                     <div className="flex flex-wrap items-center justify-between gap-space-sm pt-space-sm">
                       <div className="flex flex-wrap items-center gap-1.5">
@@ -157,9 +157,9 @@ export default async function NewsPage({
                     <span className="font-label-sm text-label-sm text-on-surface-variant">Sorted by freshness</span>
                   </div>
                   {stream.map((a) => (
-                    <article key={a.id} className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-col md:flex-row gap-space-md">
+                    <article key={a.id} className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex flex-row items-start gap-space-md">
                       {a.image && (
-                        <div className="relative w-fit shrink-0 self-start">
+                        <div className="shrink-0 w-28 sm:w-32 self-start">
                           <NewsThumb
                             src={a.image}
                             alt={a.headline}
@@ -178,10 +178,10 @@ export default async function NewsPage({
                             </div>
                           </div>
                           <Link href={`/news/${a.id}`}>
-                            <h4 className="font-headline-sm text-headline-sm text-on-surface font-semibold mb-1 hover:text-primary cursor-pointer line-clamp-2">{a.headline}</h4>
+                            <h4 className="font-headline-sm text-headline-sm text-on-surface font-semibold mb-1 hover:text-primary cursor-pointer line-clamp-2 text-left" dir="ltr">{a.headline}</h4>
                           </Link>
                           {a.summary && (
-                            <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">{a.summary}</p>
+                            <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 text-left" dir="ltr">{a.summary}</p>
                           )}
                         </div>
                         <div className="flex items-center justify-between pt-2">

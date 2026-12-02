@@ -70,7 +70,7 @@ export default function JobDetailClient({ job, similar, timeLeft }: { job: Job; 
                       </div>
                     </div>
                     <div className="flex sm:flex-col items-end justify-between gap-2 flex-shrink-0">
-                      <div className="bg-surface-container-low px-space-sm py-1 rounded-lg text-right">
+                      <div className="bg-surface-container-low px-space-sm py-1 rounded-lg text-left">
                         <div className="font-calendar-dual text-calendar-dual text-on-surface-variant">Closing Date</div>
                         <div className="font-calendar-dual text-calendar-dual text-primary-container font-bold">{job.deadline}</div>
                       </div>
