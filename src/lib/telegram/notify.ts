@@ -4,6 +4,7 @@ import { botConfigured, escapeHtml, sendMessage } from "./api";
 import { formatArticleLines, formatJobLines, siteBase } from "./commands";
 import { listActive } from "./subscribers";
 import { activeJobs, getArticles, getJobs } from "@/lib/store";
+import { getPreferences, isQuietHours } from "@/lib/alerts/preferences";
 
 type BroadcastState = { sentJobs: string[]; sentArticles: string[]; lastRunAt?: string };
 
@@ -37,6 +38,7 @@ function writeState(state: BroadcastState) {
 export type BroadcastResult = {
   ok: boolean;
   error?: string;
+  skipped?: "paused" | "quiet-hours";
   subscribers: number;
   delivered: number;
   failed: number;
@@ -52,6 +54,15 @@ export async function broadcastLatest(origin?: string): Promise<BroadcastResult>
   const base = siteBase(origin);
   const subscribers = listActive();
   const state = readState();
+
+  // The alerts page's controls are real: pausing and quiet hours stop pushes.
+  const preferences = getPreferences();
+  if (preferences.paused) {
+    return { ok: true, skipped: "paused", subscribers: subscribers.length, delivered: 0, failed: 0, newJobs: 0, newArticles: 0 };
+  }
+  if (preferences.quietHours && isQuietHours()) {
+    return { ok: true, skipped: "quiet-hours", subscribers: subscribers.length, delivered: 0, failed: 0, newJobs: 0, newArticles: 0 };
+  }
 
   if (!botConfigured()) {
     return { ok: false, error: "TELEGRAM_BOT_TOKEN not set", subscribers: subscribers.length, delivered: 0, failed: 0, newJobs: 0, newArticles: 0 };

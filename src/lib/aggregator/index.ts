@@ -6,6 +6,7 @@ import { telegramWebAdapter } from "./adapters/telegramweb";
 import { dedupJobs, dedupArticles } from "./dedup";
 import { getJobs, saveJobs, getArticles, saveArticles, activeJobs, sanitizeText } from "@/lib/store";
 import { syncBotInbox } from "@/lib/telegram/inbox";
+import { cleanSummary, condenseHeadline, isPromotional } from "@/lib/news-quality";
 import type { Job } from "@/data/jobs";
 import type { Article } from "@/data/news";
 import type { SourceConfig } from "./types";
@@ -67,10 +68,13 @@ export async function runAggregation(pillar?: "jobs" | "news", origin?: string) 
       }
       if (res.articles) {
         for (const ra of res.articles) {
+          const headline = condenseHeadline(sanitizeText(ra.headline || ""));
+          // Adverts, channel notices and one-word teasers must not reach the feed.
+          if (isPromotional(headline, ra.summary || "")) continue;
           const article: Article = {
             id: ra.id || `${src.id}-${Date.now()}`,
-            headline: sanitizeText(ra.headline || "Untitled"),
-            summary: sanitizeText(ra.summary || ""),
+            headline,
+            summary: cleanSummary(sanitizeText(ra.summary || "")),
             publisher: sanitizeText(ra.publisher || src.name),
             author: ra.author,
             category: ra.category || "Ethiopian News",

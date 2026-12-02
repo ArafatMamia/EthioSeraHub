@@ -1,18 +1,36 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { SourceConfig } from "@/lib/aggregator/types";
 import type { Article } from "@/data/news";
+
+const FOLLOW_KEY = "ethiohub:followed-sources";
 
 export default function SourcesClient({ sources, articles }: { sources: SourceConfig[]; articles: Article[] }) {
   const [paused, setPaused] = useState(false);
   const [view, setView] = useState<"parsed" | "raw">("parsed");
   const [cat, setCat] = useState("all");
   const [query, setQuery] = useState("");
-  const [followed, setFollowed] = useState<Record<string, boolean>>(
-    Object.fromEntries(sources.map((s) => [s.id, s.verified]))
-  );
+  // Following is a choice, not a property of the source: nothing is followed
+  // until the visitor follows it, and the choice is remembered in this browser.
+  const [followed, setFollowed] = useState<Record<string, boolean>>({});
 
-  const filteredSources = sources.filter((s) => {
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(FOLLOW_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") setFollowed(parsed as Record<string, boolean>);
+      }
+    } catch {
+      /* first visit, or storage disabled */
+    }
+  }, []);
+
+  // Only feeds that actually ingest belong in the directory; disabled
+  // placeholders have nothing to follow.
+  const activeSources = sources.filter((s) => s.enabled);
+
+  const filteredSources = activeSources.filter((s) => {
     const matchesCat =
       cat === "all" ||
       (cat === "jobs" && s.pillar === "jobs") ||
@@ -23,7 +41,47 @@ export default function SourcesClient({ sources, articles }: { sources: SourceCo
     return matchesCat && matchesQuery;
   });
 
-  const toggleFollow = (id: string) => setFollowed((f) => ({ ...f, [id]: !f[id] }));
+  const toggleFollow = (id: string) =>
+    setFollowed((f) => {
+      const next = { ...f, [id]: !f[id] };
+      if (!next[id]) delete next[id];
+      try {
+        localStorage.setItem(FOLLOW_KEY, JSON.stringify(next));
+      } catch {
+        /* storage disabled: the toggle still works for this page view */
+      }
+      return next;
+    });
+
+  const followedSources = filteredSources.filter((s) => followed[s.id]);
+  const discoverSources = filteredSources.filter((s) => !followed[s.id]);
+
+  const renderSource = (s: SourceConfig, isFollowed: boolean) => (
+    <div key={s.id} className="channel-card p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all group flex items-center justify-between gap-space-xs" data-cat={s.pillar}>
+      <div className="flex items-center gap-space-sm min-w-0">
+        <div className="relative w-10 h-10 rounded-full overflow-hidden bg-primary-container text-on-primary flex items-center justify-center font-bold flex-shrink-0 text-xs">
+          {s.kind === "telegram-web" ? "TG" : "RSS"}
+          <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-surface-container-lowest ${s.verified ? "bg-secondary-container" : "bg-primary-fixed-dim"}`} />
+        </div>
+        <div className="min-w-0">
+          <div className="flex items-center gap-1">
+            <span className="font-label-md text-label-md text-on-surface font-bold truncate">{s.name}</span>
+            {s.verified && <span className="material-symbols-outlined text-secondary text-[14px]" title="Verified">verified</span>}
+          </div>
+          <div className="font-body-sm text-body-sm text-on-surface-variant truncate">
+            {s.channel || s.url || s.id} • {s.enabled ? "active" : "disabled"}
+          </div>
+        </div>
+      </div>
+      <button
+        className={`follow-btn px-space-sm py-1 rounded-full font-label-sm text-label-sm font-semibold shadow-xs hover:bg-surface-container transition-all whitespace-nowrap ${isFollowed ? "bg-surface-container-lowest text-primary" : "bg-primary-container text-on-primary"}`}
+        onClick={() => toggleFollow(s.id)}
+        type="button"
+      >
+        {isFollowed ? "Following" : "+ Follow"}
+      </button>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-background text-on-surface">
@@ -69,7 +127,7 @@ export default function SourcesClient({ sources, articles }: { sources: SourceCo
               <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
                 <div>
                   <div className="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Synced Sources</div>
-                  <div className="font-headline-md text-headline-md text-primary font-bold mt-0.5">{sources.length} Channels</div>
+                  <div className="font-headline-md text-headline-md text-primary font-bold mt-0.5">{activeSources.length} Channels</div>
                 </div>
                 <div className="w-10 h-10 rounded-full bg-primary-fixed/40 flex items-center justify-center text-primary-container">
                   <span className="material-symbols-outlined text-[20px]">hub</span>
@@ -112,11 +170,11 @@ export default function SourcesClient({ sources, articles }: { sources: SourceCo
           <section className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm mb-space-lg flex flex-col lg:flex-row items-center justify-between gap-space-md">
             <div className="flex items-center gap-space-xs overflow-x-auto w-full lg:w-auto pb-1 lg:pb-0" id="filterTabs">
               {[
-                { id: "all", label: `All Sources (${sources.length})` },
-                { id: "jobs", label: `Telegram Job Channels (${sources.filter((s) => s.pillar === "jobs").length})` },
-                { id: "ngo", label: `NGO & Dev Feeds (${sources.filter((s) => /ngo|un/i.test(s.name)).length})` },
-                { id: "news", label: `Newsrooms & Media (${sources.filter((s) => s.pillar === "news").length})` },
-                { id: "gazette", label: `Gov Gazettes (${sources.filter((s) => /gazette|bank/i.test(s.name)).length})` },
+                { id: "all", label: `All Sources (${activeSources.length})` },
+                { id: "jobs", label: `Telegram Job Channels (${activeSources.filter((s) => s.pillar === "jobs").length})` },
+                { id: "ngo", label: `NGO & Dev Feeds (${activeSources.filter((s) => /ngo|un/i.test(s.name)).length})` },
+                { id: "news", label: `Newsrooms & Media (${activeSources.filter((s) => s.pillar === "news").length})` },
+                { id: "gazette", label: `Gov Gazettes (${activeSources.filter((s) => /gazette|bank/i.test(s.name)).length})` },
               ].map((t) => (
                 <button
                   key={t.id}
@@ -171,37 +229,29 @@ export default function SourcesClient({ sources, articles }: { sources: SourceCo
                     <p className="font-body-sm text-body-sm text-on-surface-variant">Verified index pipeline</p>
                   </div>
                   <span className="px-space-xs py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-[10px] font-bold">
-                    {filteredSources.filter((s) => followed[s.id]).length} ACTIVE NOW
+                    {followedSources.length} ACTIVE NOW
                   </span>
                 </div>
                 <div className="flex flex-col gap-space-xs" id="directoryList">
-                  {filteredSources.map((s) => (
-                    <div key={s.id} className="channel-card p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all group flex items-center justify-between gap-space-xs" data-cat={s.pillar}>
-                      <div className="flex items-center gap-space-sm min-w-0">
-                        <div className="relative w-10 h-10 rounded-full overflow-hidden bg-primary-container text-on-primary flex items-center justify-center font-bold flex-shrink-0 text-xs">
-                          {s.kind === "telegram-web" ? "TG" : "RSS"}
-                          <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-surface-container-lowest ${s.verified ? "bg-secondary-container" : "bg-primary-fixed-dim"}`} />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1">
-                            <span className="font-label-md text-label-md text-on-surface font-bold truncate">{s.name}</span>
-                            {s.verified && <span className="material-symbols-outlined text-secondary text-[14px]" title="Verified">verified</span>}
-                          </div>
-                          <div className="font-body-sm text-body-sm text-on-surface-variant truncate">
-                            {s.channel || s.url || s.id} • {s.enabled ? "active" : "disabled"}
-                          </div>
-                        </div>
-                      </div>
-                      <button
-                        className={`follow-btn px-space-sm py-1 rounded-full font-label-sm text-label-sm font-semibold shadow-xs hover:bg-surface-container transition-all whitespace-nowrap ${followed[s.id] ? "bg-surface-container-lowest text-primary" : "bg-primary-container text-on-primary"}`}
-                        onClick={() => toggleFollow(s.id)}
-                        type="button"
-                      >
-                        {followed[s.id] ? "Following" : "+ Follow"}
-                      </button>
-                    </div>
-                  ))}
+                  {followedSources.length === 0 ? (
+                    <p className="font-body-sm text-body-sm text-on-surface-variant bg-surface-container-low rounded-xl p-space-sm">
+                      You are not following any source yet. Choose one below to follow it.
+                    </p>
+                  ) : (
+                    followedSources.map((s) => renderSource(s, true))
+                  )}
                 </div>
+                {discoverSources.length > 0 && (
+                  <div className="mt-space-md pt-space-sm border-t border-black/5">
+                    <div className="flex items-center justify-between mb-space-xs">
+                      <h3 className="font-label-md text-label-md text-on-surface font-bold">Discover sources</h3>
+                      <span className="font-label-sm text-label-sm text-on-surface-variant">{discoverSources.length} available</span>
+                    </div>
+                    <div className="flex flex-col gap-space-xs max-h-[430px] overflow-y-auto pr-1">
+                      {discoverSources.map((s) => renderSource(s, false))}
+                    </div>
+                  </div>
+                )}
               </div>
               <div className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm">
                 <div className="flex items-center justify-between mb-space-xs">

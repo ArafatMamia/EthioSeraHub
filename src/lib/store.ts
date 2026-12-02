@@ -2,8 +2,17 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Job } from "@/data/jobs";
 import type { Article } from "@/data/news";
+import jobsSnapshot from "@/data/snapshot/jobs.json";
+import articlesSnapshot from "@/data/snapshot/articles.json";
 
 const DATA_DIR = path.join(process.cwd(), ".data");
+
+/**
+ * `.data/` is the live store: it is gitignored and lives on the machine running
+ * the aggregator. A hosted deployment (Netlify/Vercel) has no such directory and
+ * a read-only filesystem, so the committed snapshot in `src/data/snapshot` is
+ * the fallback that makes a fresh deploy show the latest ingested content.
+ */
 
 function ensureDir() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -54,9 +63,14 @@ function readJson<T>(file: string, fallback: T): T {
 }
 
 function writeJson(file: string, value: unknown) {
-  ensureDir();
-  const p = path.join(DATA_DIR, file);
-  fs.writeFileSync(p, JSON.stringify(value, null, 2), "utf8");
+  try {
+    ensureDir();
+    const p = path.join(DATA_DIR, file);
+    fs.writeFileSync(p, JSON.stringify(value, null, 2), "utf8");
+  } catch (err) {
+    // Serverless filesystems are read-only; aggregation still returns its data.
+    console.warn(`[store] could not persist ${file}: ${(err as Error).message}`);
+  }
 }
 
 /** Parse the assorted published-date formats we ingest into a timestamp. */
@@ -81,7 +95,9 @@ function sortByPublished<T extends { published?: string }>(items: T[]): T[] {
 
 export function getJobs(): Job[] {
   // Do not auto-seed: jobs must come from real sources only.
-  return sortByPublished(readJson<Job[]>("jobs.json", []));
+  const stored = readJson<Job[]>("jobs.json", []);
+  const items = stored.length > 0 ? stored : (jobsSnapshot as unknown as Job[]).map(sanitizeJob);
+  return sortByPublished(items);
 }
 
 export function saveJobs(jobs: Job[]) {
@@ -90,7 +106,9 @@ export function saveJobs(jobs: Job[]) {
 
 export function getArticles(): Article[] {
   // Do not auto-seed: news must come from real sources only.
-  return sortByPublished(readJson<Article[]>("articles.json", []));
+  const stored = readJson<Article[]>("articles.json", []);
+  const items = stored.length > 0 ? stored : (articlesSnapshot as unknown as Article[]).map(sanitizeArticle);
+  return sortByPublished(items);
 }
 
 export function saveArticles(articles: Article[]) {

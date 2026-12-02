@@ -1,6 +1,29 @@
 import Link from "next/link";
 import { getJobs, getArticles } from "@/lib/store";
-import { jobEmployer, jobSourceLabel, jobSummary } from "@/data/jobs";
+import { jobEmployer, jobSourceLabel, jobSummary, type Job } from "@/data/jobs";
+
+/** Newest listing that reads well in the small bot mockup: a named employer,
+ * a title that is not the raw scraped "Job Title: …" blob, and a link out. */
+function showcaseJob(jobs: Job[]): Job | undefined {
+  return (
+    jobs.find((j) => {
+      const employer = jobEmployer(j);
+      return (
+        employer &&
+        !/^about\b/i.test(employer) &&
+        !/^job title:/i.test(j.title) &&
+        j.title.length <= 90 &&
+        (j.applicationLink || j.source)
+      );
+    }) || jobs[0]
+  );
+}
+
+/** Scraped locations can carry the rest of the post; keep the place only. */
+function shortLocation(location: string): string {
+  const place = (location || "").split(/\n|\bSalary\b|\bDeadline\b|\bJob Type\b/i)[0].replace(/[,;·|\s]+$/, "").trim();
+  return place.length > 42 ? place.slice(0, 41).trimEnd() + "…" : place || "Ethiopia";
+}
 import { SOURCES } from "@/lib/sources";
 
 export default function Home() {
@@ -9,6 +32,9 @@ export default function Home() {
   const enabledSources = SOURCES.filter((s) => s.enabled);
   const channels = enabledSources.length;
   const recentJobs = jobs.slice(0, 3);
+  // The phone mockup on the home page previews a real listing, not an invented
+  // one, and its buttons go to that listing.
+  const previewJob = showcaseJob(jobs);
   const recentNews = articles.slice(0, 3);
 
   return (
@@ -420,18 +446,33 @@ export default function Home() {
                       <div className="bg-surface-container-lowest p-space-sm rounded-lg shadow-sm">
                         <div className="flex items-center justify-between text-[11px] font-label-sm text-primary mb-1">
                           <span className="font-bold">⚡ NEW VACANCY MATCH</span>
-                          <span className="text-on-surface-variant">08:04 AM</span>
+                          <span className="text-on-surface-variant">{previewJob ? previewJob.published : "—"}</span>
                         </div>
-                        <div className="font-bold text-on-surface text-[13px]">Senior Cloud Architect</div>
-                        <div className="text-[12px] text-on-surface-variant">Safaricom Telecommunications Ethiopia</div>
-                        <div className="mt-2 text-[11px] bg-surface-container-low p-1.5 rounded flex justify-between items-center text-on-surface">
-                          <span>📍 Addis Ababa (Bole)</span>
-                          <span className="font-semibold text-secondary">75k - 95k ETB</span>
-                        </div>
-                        <div className="mt-2 flex gap-1">
-                          <button type="button" className="flex-1 py-1 text-center bg-primary-container text-on-primary rounded text-[11px] font-semibold">Apply Now</button>
-                          <button type="button" className="px-2 py-1 bg-surface-container text-on-surface rounded text-[11px]">Save</button>
-                        </div>
+                        {previewJob ? (
+                          <>
+                            <div className="font-bold text-on-surface text-[13px] line-clamp-2">{previewJob.title}</div>
+                            <div className="text-[12px] text-on-surface-variant truncate">{jobEmployer(previewJob) || "Employer not stated"}</div>
+                            <div className="mt-2 text-[11px] bg-surface-container-low p-1.5 rounded flex justify-between items-center gap-1 text-on-surface">
+                              <span className="truncate">📍 {shortLocation(previewJob.location)}</span>
+                              {previewJob.salary && <span className="font-semibold text-secondary whitespace-nowrap">{previewJob.salary}</span>}
+                            </div>
+                            <div className="mt-2 flex gap-1">
+                              <a
+                                href={previewJob.applicationLink || previewJob.source}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex-1 py-1 text-center bg-primary-container text-on-primary rounded text-[11px] font-semibold hover:bg-primary transition-colors"
+                              >
+                                Apply Now
+                              </a>
+                              <Link href={`/jobs/${previewJob.id}`} className="px-2 py-1 bg-surface-container text-on-surface rounded text-[11px] hover:bg-surface-container-high transition-colors">
+                                Details
+                              </Link>
+                            </div>
+                          </>
+                        ) : (
+                          <p className="text-[12px] text-on-surface-variant">No listing ingested yet.</p>
+                        )}
                       </div>
                       <div className="bg-primary/5 p-space-xs rounded text-[11px] text-primary flex items-center gap-1 font-medium">
                         <span className="material-symbols-outlined text-[14px]">info</span>

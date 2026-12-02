@@ -103,7 +103,7 @@ export default function NewsPage() {
                       </div>
                     </div>
                     <Link href={`/news/${featured.id}`}>
-                      <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight mb-space-sm hover:text-primary transition-colors cursor-pointer">{featured.headline}</h2>
+                      <h2 className="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight mb-space-sm hover:text-primary transition-colors cursor-pointer line-clamp-3">{featured.headline}</h2>
                     </Link>
                     {featured.image && (
                       <NewsThumb
@@ -113,7 +113,7 @@ export default function NewsPage() {
                         frameClassName="w-full rounded-lg mb-space-md shadow-sm"
                       />
                     )}
-                    <p className="font-body-md text-body-md text-on-surface-variant mb-space-md leading-relaxed">{featured.summary}</p>
+                    <p className="font-body-md text-body-md text-on-surface-variant mb-space-md leading-relaxed line-clamp-4">{featured.summary}</p>
                     <div className="flex flex-wrap items-center justify-between gap-space-sm pt-space-sm">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="bg-surface-container text-on-surface-variant font-label-sm text-label-sm px-2.5 py-1 rounded-full">{featured.category}</span>
@@ -158,7 +158,7 @@ export default function NewsPage() {
                             </div>
                           </div>
                           <Link href={`/news/${a.id}`}>
-                            <h4 className="font-headline-sm text-headline-sm text-on-surface font-semibold mb-1 hover:text-primary cursor-pointer">{a.headline}</h4>
+                            <h4 className="font-headline-sm text-headline-sm text-on-surface font-semibold mb-1 hover:text-primary cursor-pointer line-clamp-2">{a.headline}</h4>
                           </Link>
                           <p className="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">{a.summary}</p>
                         </div>
