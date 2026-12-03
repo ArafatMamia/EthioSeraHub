@@ -8,6 +8,9 @@ import jobsSnapshot from "@/data/snapshot/jobs.json";
 import articlesSnapshot from "@/data/snapshot/articles.json";
 import { readHostedJobs } from "@/lib/hosted-store";
 import { isServerless } from "@/lib/runtime";
+import { sanitizeText } from "@/lib/sanitize";
+
+export { sanitizeText };
 
 const DATA_DIR = path.join(process.cwd(), ".data");
 
@@ -20,13 +23,6 @@ const DATA_DIR = path.join(process.cwd(), ".data");
 
 function ensureDir() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-}
-
-// Strip lone surrogates and other invalid unicode that cause hydration mismatches.
-export function sanitizeText(s: string): string {
-  if (typeof s !== "string") return s;
-  // Remove lone high/low surrogates (incomplete emoji pairs from Telegram scraping)
-  return s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, "").replace(/(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "");
 }
 
 function sanitizeJob(j: any): any {

@@ -1,6 +1,8 @@
 /** Thin wrapper around the Telegram Bot API. The token is read at call time so
  * the bot can be enabled/disabled without a rebuild. */
 
+import { isServerless } from "@/lib/runtime";
+
 const API_BASE = "https://api.telegram.org";
 
 export class TelegramError extends Error {}
@@ -24,9 +26,13 @@ export function botEnvPresence() {
   };
 }
 
-/** "webhook" in production (Telegram pushes updates), "polling" locally. */
+/** "webhook" in production (Telegram pushes updates), "polling" locally.
+ * Polling needs a permanently running process, which a hosted deployment does
+ * not have, so webhook is the default there even when the variable is unset. */
 export function botMode(): "webhook" | "polling" {
-  return (process.env.TELEGRAM_BOT_MODE || "").trim().toLowerCase() === "webhook" ? "webhook" : "polling";
+  const explicit = (process.env.TELEGRAM_BOT_MODE || "").trim().toLowerCase();
+  if (explicit === "webhook" || explicit === "polling") return explicit;
+  return isServerless() ? "webhook" : "polling";
 }
 
 export async function tgApi<T = any>(
@@ -63,6 +69,26 @@ export async function tgApi<T = any>(
 
 export function escapeHtml(s: string): string {
   return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+/** Points Telegram at this deployment's webhook endpoint. Called once after a
+ * deploy (see /api/cron/aggregate?setup=webhook) and safe to repeat. */
+export async function registerWebhook(baseUrl: string, secretToken?: string): Promise<string> {
+  const base = baseUrl.replace(/\/+$/, "");
+  const params: Record<string, unknown> = {
+    url: `${base}/api/telegram/webhook`,
+    allowed_updates: [
+      "channel_post",
+      "edited_channel_post",
+      "message",
+      "my_chat_member",
+      "chat_member",
+    ],
+  };
+  if (secretToken) params.secret_token = secretToken;
+  await tgApi("setWebhook", params);
+  const info = await tgApi<any>("getWebhookInfo");
+  return String(info?.url || "");
 }
 
 export async function sendMessage(

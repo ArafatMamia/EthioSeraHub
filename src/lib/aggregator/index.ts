@@ -5,6 +5,7 @@ import { telegramAdapter } from "./adapters/telegram";
 import { telegramWebAdapter } from "./adapters/telegramweb";
 import { telegramGroupAdapter } from "./adapters/telegramgroup";
 import { dedupJobs, dedupArticles } from "./dedup";
+import { normalizeJob } from "./normalize";
 import { getJobs, saveJobs, getArticles, saveArticles, activeJobs, sanitizeText } from "@/lib/store";
 import { syncBotInbox, removePosts } from "@/lib/telegram/inbox";
 import { submissionExists } from "@/lib/telegram/submissions";
@@ -96,33 +97,7 @@ async function runAggregationOnce(pillar?: "jobs" | "news", origin?: string): Pr
       const res = await adapter.fetch(src);
       if (res.window) windows.set(src.id, { name: src.name, win: res.window });
       if (res.jobs) {
-        for (const rj of res.jobs) {
-          const job: Job = {
-            id: rj.id || `${src.id}-${Date.now()}`,
-            title: sanitizeText(rj.title || "Untitled"),
-            organization: sanitizeText(rj.organization || ""),
-            description: rj.description ? sanitizeText(rj.description) : undefined,
-            category: rj.category || "Information Technology",
-            location: rj.location || "",
-            region: rj.region || "",
-            employmentType: rj.employmentType || "Full-time",
-            experience: rj.experience || "",
-            education: rj.education || "",
-            salary: rj.salary,
-            deadline: rj.deadline || "",
-            published: rj.published || new Date().toISOString().slice(0, 10),
-            language: rj.language || "English",
-            arrangement: rj.arrangement || "On-site",
-            skills: rj.skills || [],
-            responsibilities: rj.responsibilities || [],
-            requirements: rj.requirements || [],
-            applicationLink: rj.applicationLink || "",
-            source: rj.source || src.name,
-            verified: rj.verified ?? src.verified,
-            trending: rj.trending,
-          };
-          fetched.push(job);
-        }
+        for (const rj of res.jobs) fetched.push(normalizeJob(rj, src));
       }
       if (res.articles) {
         for (const ra of res.articles) {
