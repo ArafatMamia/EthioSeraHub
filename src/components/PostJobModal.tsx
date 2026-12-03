@@ -122,7 +122,7 @@ export default function PostJobModal({ open, onClose }: { open: boolean; onClose
               </div>
               <h3 className="font-headline-sm text-headline-sm font-bold">Submission received</h3>
               <p className="font-body-md text-body-md text-on-surface-variant mt-2 max-w-md mx-auto">
-                Your job was posted to the EthioSeraHub Telegram group and is now live on the website. Thank you for sharing it.
+                Your job was sent to the EthioSeraHub review queue and the Telegram group. It will appear publicly after moderator approval. Thank you for sharing it.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3 mt-6">
                 <Link

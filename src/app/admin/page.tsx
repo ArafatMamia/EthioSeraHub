@@ -7,6 +7,30 @@ export default function AdminPage() {
   const [articlesCount, setArticlesCount] = useState(0);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<any>(null);
+  const [pending, setPending] = useState<any[]>([]);
+  const [moderating, setModerating] = useState<string | null>(null);
+
+  const loadPending = () => {
+    fetch("/api/admin/pending")
+      .then((r) => r.json())
+      .then((d) => setPending(d.jobs || []))
+      .catch(() => {});
+  };
+
+  const moderate = async (id: string, action: "approve" | "reject") => {
+    setModerating(id);
+    try {
+      await fetch("/api/admin/moderate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, action }),
+      });
+      loadPending();
+      refreshCounts();
+    } finally {
+      setModerating(null);
+    }
+  };
 
   const refreshCounts = () => {
     // server counts via API
@@ -16,6 +40,7 @@ export default function AdminPage() {
 
   useEffect(() => {
     refreshCounts();
+    loadPending();
   }, []);
 
   const runAgg = async () => {
@@ -37,8 +62,8 @@ export default function AdminPage() {
     { label: "Total news articles (live)", value: articlesCount, icon: Newspaper },
     { label: "Job sources", value: 6, icon: Briefcase },
     { label: "News sources", value: 6, icon: Newspaper },
-    { label: "Registered users", value: 1240, icon: Users },
-    { label: "Pending submissions", value: 9, icon: AlertTriangle },
+    { label: "Registered users", value: "n/a", icon: Users },
+    { label: "Pending submissions", value: "n/a", icon: AlertTriangle },
   ];
 
   return (
@@ -71,6 +96,39 @@ export default function AdminPage() {
           </div>
         ))}
       </div>
+
+      <section className="card p-5 mb-6">
+        <h2 className="font-bold text-lg mb-3">Pending submissions ({pending.length})</h2>
+        {pending.length === 0 && (
+          <p className="text-sm" style={{ color: "var(--muted)" }}>No pending submissions.</p>
+        )}
+        <div className="flex flex-col gap-3">
+          {pending.map((j) => (
+            <div key={j.id} className="border rounded p-3" style={{ borderColor: "var(--border)" }}>
+              <div className="font-semibold">{j.title}</div>
+              <div className="text-xs" style={{ color: "var(--muted)" }}>
+                {j.organization || "Employer not stated"} · {j.location} · via {j.source}
+              </div>
+              <div className="mt-2 flex gap-2">
+                <button
+                  onClick={() => moderate(j.id, "approve")}
+                  disabled={moderating === j.id}
+                  className="btn-primary text-xs px-3 py-1.5"
+                >
+                  Approve
+                </button>
+                <button
+                  onClick={() => moderate(j.id, "reject")}
+                  disabled={moderating === j.id}
+                  className="btn-secondary text-xs px-3 py-1.5"
+                >
+                  Reject
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <div className="grid gap-6 sm:grid-cols-2">
         <section className="card p-5">

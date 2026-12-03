@@ -49,9 +49,17 @@ export default function JobDetailClient({ job, similar, timeLeft }: { job: Job; 
                           <span className="font-label-md text-label-md text-primary font-bold">{employer || "Employer not stated"}</span>
                           {job.verified && (
                             <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-label-sm bg-secondary-fixed text-on-secondary-fixed font-semibold">
-                              <span className="material-symbols-outlined text-[12px] mr-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span> Verified listing
+                              <span className="material-symbols-outlined text-[12px] mr-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span> Source verified
                             </span>
                           )}
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-label-sm bg-surface-container text-on-surface-variant font-semibold">
+                            {job.listingOrigin === "submitted" || job.source === "EthioSeraHub Submissions"
+                              ? "Directly submitted"
+                              : "Sourced from external platform"}
+                          </span>
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-label-sm bg-surface-container text-on-surface-variant font-semibold">
+                            {job.employerVerified ? "Employer verified" : "Employer unverified"}
+                          </span>
                           <span className="text-outline-variant">•</span>
                           <span className="font-body-sm text-body-sm text-on-surface-variant">Published {job.published}</span>
                         </div>
@@ -89,11 +97,11 @@ export default function JobDetailClient({ job, similar, timeLeft }: { job: Job; 
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-space-xs flex-wrap">
-                        <span className="font-label-md text-label-md font-bold tracking-wide uppercase text-primary-fixed">Verified Source Authenticated</span>
+                        <span className="font-label-md text-label-md font-bold tracking-wide uppercase text-primary-fixed">Source information</span>
                         {job.verified && <span className="text-primary-fixed-dim text-[11px] font-label-sm">• Cross-validated</span>}
                       </div>
                       <p className="font-body-sm text-body-sm text-on-primary mt-0.5 leading-snug">
-                        Listing collected from <span className="font-semibold underline decoration-primary-fixed">{source}</span>. <strong className="text-secondary-fixed">No recruitment fees required</strong> — reported compliant with civic standards.
+                        Listing collected from <span className="font-semibold underline decoration-primary-fixed">{source}</span>. Check the original source for current requirements and any fees.
                       </p>
                     </div>
                   </div>
@@ -201,11 +209,11 @@ export default function JobDetailClient({ job, similar, timeLeft }: { job: Job; 
                         <span className="material-symbols-outlined text-[16px]">fingerprint</span>
                       </div>
                       <div>
-                        <h3 className="font-headline-sm text-[16px] text-on-surface font-bold">Verbatim Source Ingestion Record</h3>
-                        <p className="font-body-sm text-[12px] text-on-surface-variant">Original unedited payload captured via EthioSera aggregator</p>
+                        <h3 className="font-headline-sm text-[16px] text-on-surface font-bold">Source record</h3>
+                        <p className="font-body-sm text-[12px] text-on-surface-variant">Details captured from the original source</p>
                       </div>
                     </div>
-                    <span className="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-semibold">Status: Confirmed Authentic</span>
+                    <span className="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed font-semibold">Status: Listed</span>
                   </div>
                   <div className="bg-surface-container-low rounded-xl p-space-md font-mono text-[13px] text-on-surface">
                     <div className="flex items-center justify-between pb-2 mb-2">

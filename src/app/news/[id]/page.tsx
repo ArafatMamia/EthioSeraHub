@@ -1,5 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const articles = (await import("@/lib/store")).getArticles();
+  const article = articles.find((a) => a.id === id);
+  if (!article) return { title: "Article not found" };
+  return {
+    title: article.headline,
+    description: (article.summary || article.headline).slice(0, 160),
+    alternates: { canonical: `/news/${id}` },
+  };
+}
 import { getArticles } from "@/lib/store";
 import NewsThumb from "@/components/NewsThumb";
 import { Calendar, Globe, ExternalLink, Share2, Bookmark, ImageIcon } from "lucide-react";

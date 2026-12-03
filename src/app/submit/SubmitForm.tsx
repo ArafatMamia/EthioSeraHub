@@ -74,7 +74,7 @@ export default function SubmitForm({ connected }: { connected: boolean }) {
         </div>
         <h2 className="font-headline-md text-headline-md font-bold">Submission received</h2>
         <p className="font-body-md text-body-md text-on-surface-variant mt-2 max-w-md mx-auto">
-          Your job was posted to the EthioSeraHub Telegram group and is now live on the website. Thank you for sharing it.
+          Your job was sent to the EthioSeraHub review queue and the Telegram group. It will appear publicly after moderator approval. Thank you for sharing it.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 mt-6">
           <Link href="/jobs" className="inline-flex items-center gap-2 bg-primary text-on-primary hover:bg-primary-container px-space-md py-2.5 rounded-xl font-label-md text-label-md font-bold transition-all shadow-sm">

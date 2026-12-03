@@ -1,6 +1,12 @@
 import Link from "next/link";
 
-export const metadata = { title: "Terms of Service — EthioSeraHub" };
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Terms of Service",
+  description: "Terms of Service for EthioSeraHub, the Ethiopia-focused opportunities and intelligence platform.",
+  alternates: { canonical: "/terms" },
+};
 
 export default function TermsPage() {
   return (
@@ -17,11 +23,16 @@ export default function TermsPage() {
       <p className="mb-4" style={{ color: "var(--muted)" }}>
         All job listings and articles belong to their original publishers. EthioSeraHub is not the employer or publisher and does not guarantee accuracy, availability, or hiring outcomes.
       </p>
-      <h2 className="text-xl font-semibold mt-6 mb-2">No fees</h2>
-      <p className="mb-4" style={{ color: "var(--muted)" }}>
-        EthioSeraHub never charges job seekers. Be cautious of any third party asking for payment in connection with a listing.
-      </p>
-      <p className="mt-8">
+              <h2 className="text-xl font-semibold mt-6 mb-2">No fees</h2>
+        <p className="mb-4" style={{ color: "var(--muted)" }}>
+          EthioSeraHub never charges job seekers. Be cautious of any third party asking for payment in connection with a listing.
+        </p>
+
+        <h2 className="text-xl font-semibold mt-6 mb-2">Advertising</h2>
+        <p className="mb-4" style={{ color: "var(--muted)" }}>
+          The Site may display third-party advertising, including ads served by Google AdSense. Advertisers and advertising networks may use cookies and similar technologies as described in the Privacy Policy.
+        </p>
+        <p className="mt-8">
         <Link href="/" className="text-primary hover:underline">← Back home</Link>
       </p>
     </main>

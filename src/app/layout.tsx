@@ -10,9 +10,19 @@ import ThemeProvider from "@/components/ThemeProvider";
 import ThemeScript from "@/components/ThemeScript";
 
 export const metadata: Metadata = {
-  title: "EthioSeraHub — Opportunities. News. Everything that matters.",
-  description: "EthioSeraHub: Ethiopia-first jobs and news aggregator. Opportunities. News. Everything that matters.",
+  metadataBase: new URL("https://ethioserahub.netlify.app"),
+  title: {
+    default: "EthioSeraHub — Ethiopia's Opportunities & Intelligence Platform",
+    template: "%s — EthioSeraHub",
+  },
+  description: "EthioSeraHub aggregates, attributes and explains Ethiopian job vacancies, tenders, scholarships and news, with source links and a published verification policy.",
   manifest: "/manifest.json",
+  openGraph: {
+    siteName: "EthioSeraHub",
+    type: "website",
+    locale: "en_ET",
+  },
+  alternates: { canonical: "/" },
 };
 
 export const viewport: Viewport = {
@@ -25,6 +35,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: "EthioSeraHub",
+              url: "https://ethioserahub.netlify.app",
+              description: "Ethiopia's opportunities and intelligence platform: jobs, tenders, scholarships and news, with source attribution and a published verification policy.",
+              parentOrganization: { "@type": "Organization", name: "EthioLabs" },
+            }),
+          }}
+        />
         <LanguageScript />
         <ThemeScript />
         <link rel="manifest" href="/manifest.json" />

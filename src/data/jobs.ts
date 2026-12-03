@@ -22,6 +22,12 @@ export type Job = {
   source: string;
   verified: boolean;
   trending?: boolean;
+  /** Where this listing originated. */
+  listingOrigin?: "submitted" | "aggregated";
+  /** Whether the hiring employer has been verified (never assumed without evidence). */
+  employerVerified?: boolean;
+  /** Moderation state for directly submitted listings. */
+  moderationStatus?: "pending" | "approved" | "rejected";
 };
 
 /** Short teaser used on cards: the full description if present, else the first responsibility. */

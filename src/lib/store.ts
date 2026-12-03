@@ -134,9 +134,12 @@ export function getJobs(): Job[] {
   // Do not auto-seed: jobs must come from real sources only.
   const stored = readJson<Job[]>("jobs.json", []);
   const items = stored.length > 0 ? stored : (jobsSnapshot as unknown as Job[]).map(sanitizeJob);
+  // Only approved (or legacy unlabelled) listings are public; pending/rejected
+  // submissions stay in the moderation queue.
+  const publicItems = items.filter((j) => !j.moderationStatus || j.moderationStatus === "approved");
   // A listing whose deadline has passed is no longer shown, even if no
   // aggregation has run since (hosted builds never aggregate).
-  const result = sortByPublished(activeJobs(items));
+  const result = sortByPublished(activeJobs(publicItems));
   jobsCache = { mtime, day, data: result };
   return result;
 }
@@ -153,6 +156,26 @@ export async function getAllJobs(): Promise<Job[]> {
     ...base,
   ];
   return sortByPublished(activeJobs(merged));
+}
+
+/** Raw local jobs, including pending/rejected and expired listings, for moderation. */
+export function getJobsRaw(): Job[] {
+  const stored = readJson<Job[]>("jobs.json", []);
+  const items = stored.length > 0 ? stored : (jobsSnapshot as unknown as Job[]).map(sanitizeJob);
+  return sortByPublished(items);
+}
+
+/** All jobs including pending/rejected, for moderation and insights. */
+export async function getAllJobsRaw(): Promise<Job[]> {
+  const base = getJobsRaw();
+  const hosted = await readHostedJobs();
+  if (!hosted.length) return base;
+  const seen = new Set(base.map((j) => j.id));
+  const merged = [
+    ...hosted.filter((j) => j && j.id && !seen.has(j.id)).map(sanitizeJob),
+    ...base,
+  ];
+  return sortByPublished(merged);
 }
 
 export function saveJobs(jobs: Job[]) {

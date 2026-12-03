@@ -1,7 +1,20 @@
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import { getAllJobs } from "@/lib/store";
-import { countdownLabel } from "@/data/jobs";
+import { countdownLabel, jobSummary } from "@/data/jobs";
 import JobDetailClient from "./JobDetailClient";
+
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id } = await params;
+  const jobs = await getAllJobs();
+  const job = jobs.find((j) => j.id === id);
+  if (!job) return { title: "Job not found" };
+  return {
+    title: job.title,
+    description: (jobSummary(job) || job.title).slice(0, 160),
+    alternates: { canonical: `/jobs/${id}` },
+  };
+}
 
 export const dynamic = "force-dynamic";
 

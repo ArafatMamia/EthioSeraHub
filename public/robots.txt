@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /saved
+Disallow: /search
 
 Sitemap: https://ethioserahub.netlify.app/sitemap.xml

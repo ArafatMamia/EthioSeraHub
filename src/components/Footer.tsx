@@ -31,7 +31,15 @@ export default function Footer() {
           <div className="font-semibold mb-2">{t.footer.trust}</div>
           <ul className="space-y-1 text-sm" style={{ color: "var(--muted)" }}>
             <li><Link href="/sources" className="hover:text-primary transition-colors">{t.footer.sourceTransparency}</Link></li>
-            <li><Link href="/alerts" className="hover:text-primary transition-colors">{t.footer.reportFake}</Link></li>
+            <li><Link href="/editorial-policy" className="hover:text-primary transition-colors">Editorial Policy</Link></li>
+            <li><Link href="/source-attribution" className="hover:text-primary transition-colors">Source Attribution</Link></li>
+            <li><Link href="/job-verification" className="hover:text-primary transition-colors">Job Verification</Link></li>
+            <li><Link href="/corrections" className="hover:text-primary transition-colors">Corrections</Link></li>
+            <li><Link href="/guides" className="hover:text-primary transition-colors">Career Guides</Link></li>
+            <li><Link href="/tools" className="hover:text-primary transition-colors">Free Tools</Link></li>
+            <li><Link href="/insights" className="hover:text-primary transition-colors">Research &amp; Insights</Link></li>
+            <li><Link href="/about" className="hover:text-primary transition-colors">{t.footer.about}</Link></li>
+            <li><Link href="/contact" className="hover:text-primary transition-colors">{t.footer.contact}</Link></li>
             <li><Link href="/privacy" className="hover:text-primary transition-colors">{t.footer.privacy}</Link></li>
             <li><Link href="/terms" className="hover:text-primary transition-colors">{t.footer.terms}</Link></li>
           </ul>

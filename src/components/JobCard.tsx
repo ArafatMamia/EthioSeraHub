@@ -16,6 +16,14 @@ export default function JobCard({ job }: { job: Job }) {
             <h3 className="font-semibold text-base truncate">{job.title}</h3>
             {job.trending && <span className="badge">Trending</span>}
             {job.verified && <CheckCircle2 size={14} style={{ color: "var(--primary)" }} />}
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">
+              {job.listingOrigin === "submitted" || job.source === "EthioSeraHub Submissions"
+                ? "Directly submitted"
+                : "Sourced from external platform"}
+            </span>
+            <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">
+              {job.employerVerified ? "Employer verified" : "Employer unverified"}
+            </span>
           </div>
           <p className="text-sm mt-0.5" style={{ color: "var(--muted)" }}>
             {employer || "Employer not stated"}

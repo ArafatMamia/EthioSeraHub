@@ -3,7 +3,13 @@ import { botConfigured } from "@/lib/telegram/api";
 import { groupChatId } from "@/lib/telegram/group";
 import SubmitForm from "./SubmitForm";
 
-export const metadata = { title: "Post a Job — EthioSeraHub" };
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Post a Job",
+  description: "Post a job vacancy on EthioSeraHub for free. Reach Ethiopian job seekers across the web and Telegram.",
+  alternates: { canonical: "/submit" },
+};
 export const dynamic = "force-dynamic";
 
 export default function SubmitPage() {

@@ -1,6 +1,12 @@
 import Link from "next/link";
 
-export const metadata = { title: "About Us — EthioSeraHub" };
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "About Us",
+  description: "About EthioSeraHub: an Ethiopia-focused opportunities and intelligence platform that aggregates, attributes and explains jobs, tenders, scholarships and news.",
+  alternates: { canonical: "/about" },
+};
 
 export default function AboutPage() {
   return (
@@ -56,6 +62,23 @@ export default function AboutPage() {
 
       <p className="mb-6" style={{ color: "var(--muted)" }}>
         EthioSeraHub is a product of <strong>EthioLabs</strong>, an independent digital product company building useful and accessible technology experiences.
+      </p>
+
+      <h2 className="text-xl font-semibold mt-6 mb-2">Three content sources</h2>
+      <ul className="list-disc pl-6 mb-6 space-y-1" style={{ color: "var(--muted)" }}>
+        <li><strong>Direct employer submissions.</strong> Employers and recruiters post vacancies directly and freely. Submissions are reviewed before publication and labelled by origin and verification status.</li>
+        <li><strong>Aggregated opportunities.</strong> Jobs are collected from Telegram channels, company websites and other job platforms, with every source attributed and linked to the original listing.</li>
+        <li><strong>Original intelligence and research.</strong> We publish job market reports, salary insights, career guides and employment trends based on the data behind the platform.</li>
+      </ul>
+
+      <h2 className="text-xl font-semibold mt-6 mb-2">How listings are handled</h2>
+      <p className="mb-6" style={{ color: "var(--muted)" }}>
+        Each listing names its source and carries a source verification label. Listings that ask for recruitment fees, interview payments or airtime top-ups are flagged or removed, but automated checks cannot catch everything. Directly submitted jobs are reviewed before publication. Users should always verify details on the original publisher's page.
+      </p>
+
+      <h2 className="text-xl font-semibold mt-6 mb-2">Contact and corrections</h2>
+      <p className="mb-6" style={{ color: "var(--muted)" }}>
+        If you find an error, a broken link or a suspicious listing, please contact us. We review reports and correct or remove confirmed problems. See the Corrections Policy for details.
       </p>
 
       <p className="mb-8" style={{ color: "var(--muted)" }}>

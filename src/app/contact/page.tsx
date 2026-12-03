@@ -1,6 +1,12 @@
 import Link from "next/link";
 
-export const metadata = { title: "Contact Us — EthioSeraHub" };
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Contact Us",
+  description: "Contact EthioSeraHub to report incorrect listings, submit opportunities, request corrections or ask questions.",
+  alternates: { canonical: "/contact" },
+};
 
 export default function ContactPage() {
   return (
@@ -41,8 +47,8 @@ export default function ContactPage() {
         </li>
         <li>
           <strong>Email:</strong>{" "}
-          <a href="mailto:contact@ethiolabs.example" className="text-primary hover:underline">
-            contact@ethiolabs.example
+          <a href="mailto:contact@ethioserahub.com" className="text-primary hover:underline">
+            contact@ethioserahub.com
           </a>
         </li>
         <li>

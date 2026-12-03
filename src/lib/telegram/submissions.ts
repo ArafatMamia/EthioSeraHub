@@ -1,7 +1,8 @@
 import { tgApi, botConfigured } from "./api";
 import { appendPosts } from "./inbox";
 import { groupChatId } from "./group";
-import { getJobs, saveJobs, sanitizeText } from "@/lib/store";
+import { getJobs, getJobsRaw, saveJobs, sanitizeText } from "@/lib/store";
+import { getAllJobsRaw } from "@/lib/store";
 import { appendHostedJobs } from "@/lib/hosted-store";
 import { normalizeDescription, detectLanguage } from "@/lib/text";
 import type { Job } from "@/data/jobs";
@@ -83,6 +84,13 @@ export async function submitJob(raw: SubmissionInput): Promise<{ messageId: numb
   const input = clean(raw);
   if (!input.title) throw new SubmissionError("Job title is required.", 400);
   if (!input.description) throw new SubmissionError("Job description is required.", 400);
+  // Duplicate detection: reject near-identical title+employer submissions.
+  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const existing = await getAllJobsRaw();
+  const dup = existing.find(
+    (j) => norm(j.title) === norm(input.title) && norm(j.organization) === norm(input.employer),
+  );
+  if (dup) throw new SubmissionError("A very similar job has already been submitted.", 409);
   if (input.applyLink && !/^https?:\/\//i.test(input.applyLink)) {
     throw new SubmissionError("Apply link must start with http:// or https://", 400);
   }
@@ -144,6 +152,9 @@ export async function submitJob(raw: SubmissionInput): Promise<{ messageId: numb
     applicationLink: input.applyLink,
     source: SUBMISSIONS_SOURCE,
     verified: true,
+    listingOrigin: "submitted",
+    employerVerified: false,
+    moderationStatus: "pending",
   };
 
   try {

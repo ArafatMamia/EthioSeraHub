@@ -75,11 +75,11 @@ export default async function Home() {
             </div>
             <div className="max-w-4xl mb-space-lg">
               <h1 className="font-headline-xl text-headline-xl text-primary tracking-tight">
-                Ethiopia’s Pulse for Verified Jobs, Tenders &amp; Breaking News
+                Ethiopia’s Pulse for Jobs, Tenders &amp; Breaking News
               </h1>
               <div className="mt-space-xs font-headline-sm text-headline-sm text-secondary font-semibold">የሥራና የዜና መረጃዎች በአንድ ቦታ</div>
               <p className="mt-space-md font-body-lg text-body-lg text-on-surface-variant max-w-3xl">
-                Never miss an opportunity or market shift. We aggregate, verify, and deliver vacancies from top Ethiopian enterprises, UN agencies, and leading Telegram broadcast channels into one zero-scam platform.
+                Never miss an opportunity or market shift. We aggregate public job vacancies, tenders and news from Ethiopian employers, organisations and broadcast channels into one searchable platform, with source links and fee warnings.
               </p>
               <div className="mt-space-md max-w-3xl relative">
                 <div className="relative overflow-hidden rounded-[28px] border-2 border-dashed border-secondary/50 bg-gradient-to-br from-secondary-fixed via-secondary-fixed/60 to-surface-container-lowest px-space-md py-space-md sm:px-space-lg sm:py-space-md shadow-md">
@@ -108,7 +108,7 @@ export default async function Home() {
               <div className="flex flex-wrap items-center gap-space-sm mt-space-lg">
                 <Link href="/jobs" className="inline-flex items-center gap-space-xs px-6 py-3 rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-all shadow-md hover:shadow-lg">
                   <span className="material-symbols-outlined text-[20px]">work</span>
-                  <span>Explore {jobs.length}+ Verified Jobs</span>
+                  <span>Explore {jobs.length}+ Jobs</span>
                 </Link>
                 <Link href="/news" className="inline-flex items-center gap-space-xs px-6 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all shadow-sm">
                   <span className="material-symbols-outlined text-[20px]">newspaper</span>
@@ -182,10 +182,10 @@ export default async function Home() {
           <div className="max-w-[1440px] mx-auto px-margin">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-space-md">
               {[
-                { value: `${jobs.length}+`, label: "Active Verified Jobs", icon: "verified", bg: "bg-primary-fixed", color: "text-primary-container" },
+                { value: `${jobs.length}+`, label: "Active job listings", icon: "work", bg: "bg-primary-fixed", color: "text-primary-container" },
                 { value: `${channels}+`, label: "Synced Telegram & Gazettes", icon: "cell_tower", bg: "bg-surface-container", color: "text-secondary" },
-                { value: `${articles.length}+`, label: "News Articles Indexed", icon: "groups", bg: "bg-secondary-fixed", color: "text-on-secondary-fixed-variant" },
-                { value: "100% Free", label: "Zero-Fee Scam Guarantee", icon: "shield", bg: "bg-primary-fixed-dim/40", color: "text-primary" },
+                { value: `${articles.length}+`, label: "News articles indexed", icon: "article", bg: "bg-secondary-fixed", color: "text-on-secondary-fixed-variant" },
+                { value: "Free", label: "No charge to job seekers", icon: "shield", bg: "bg-primary-fixed-dim/40", color: "text-primary" },
               ].map((m) => (
                 <div key={m.label} className="flex items-center gap-space-md p-space-sm rounded-xl hover:bg-surface-container-low transition-colors">
                   <div className={`h-12 w-12 rounded-xl ${m.bg} flex items-center justify-center ${m.color} flex-shrink-0`}>
@@ -214,7 +214,7 @@ export default async function Home() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-space-lg relative">
               {[
                 { n: "01", title: "Instant Multi-Source Ingestion", body: `Continuous automated crawlers poll ${channels}+ authenticated Telegram channels, corporate career boards, and ministry gazettes.`, footer: "Scan Frequency: 30s", extra: "Latency < 1.2s" },
-                { n: "02", title: "Zero-Fee Scam & Authenticity Shield", body: "Proprietary anti-fraud filter scans each post for illicit recruitment fee solicitations before any vacancy enters the live feed.", footer: "Filter Accuracy: 99.8%", extra: "100% Free Guarantee" },
+                { n: "02", title: "Zero-Fee Scam & Authenticity Shield", body: "Proprietary anti-fraud filter scans each post for illicit recruitment fee solicitations before any vacancy enters the live feed.", footer: "Automated fee-language checks", extra: "Not a guarantee" },
                 { n: "03", title: "Omnichannel Real-Time Delivery", body: "Browse on the web or receive instant automated keyword push notifications directly through our verified Telegram Bot.", footer: "Dual E.C. / G.C.", extra: "@EthioSeraHubBot" },
               ].map((s, i) => (
                 <div key={s.n} className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
@@ -260,7 +260,7 @@ export default async function Home() {
                 <div className="flex items-center justify-between bg-surface-container-lowest px-space-md py-space-sm rounded-xl shadow-sm">
                   <div className="flex items-center gap-space-xs">
                     <span className="material-symbols-outlined text-[20px] text-primary">work</span>
-                    <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">Trending Verified Vacancies</h3>
+                    <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">Recent job listings</h3>
                   </div>
                   <Link href="/jobs" className="font-label-md text-label-md text-primary font-semibold hover:underline flex items-center">
                     View all {jobs.length} <span className="material-symbols-outlined text-[16px] ml-0.5">arrow_forward</span>
@@ -279,7 +279,7 @@ export default async function Home() {
                       </Link>
                       {job.verified ? (
                         <span className="shrink-0 px-space-xs py-0.5 rounded bg-primary-fixed/40 text-primary font-label-sm text-[10px] font-bold uppercase tracking-wider flex items-center gap-0.5">
-                          <span className="material-symbols-outlined text-[12px]">verified</span> Verified
+                          <span className="material-symbols-outlined text-[12px]">source</span> Source listed
                         </span>
                       ) : (
                         <span className="shrink-0 px-space-xs py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-[10px] font-bold uppercase tracking-wider">Listing</span>
@@ -415,7 +415,7 @@ export default async function Home() {
                   <p className="mt-space-xs font-body-md text-body-md text-on-primary-container leading-relaxed">Legitimate Ethiopian employers and multinational institutions never request upfront registration fees, interview payments, or airtime top-ups. Our automated guardrails detect, flag, and blacklist any predatory posting before it reaches your screen.</p>
                 </div>
                 <div className="md:col-span-4 flex flex-col sm:flex-row md:flex-col gap-space-sm justify-center items-start md:items-end">
-                  {["Zero Registration Fees", "No Airtime Credit Solicitations", "Verified Entity Registry"].map((t) => (
+                  {["Zero Registration Fees", "No Airtime Credit Solicitations"].map((t) => (
                     <div key={t} className="flex items-center gap-space-xs text-on-primary font-label-md text-label-md">
                       <span className="material-symbols-outlined text-[20px] text-primary-fixed">check_circle</span>
                       <span>{t}</span>
@@ -499,7 +499,7 @@ export default async function Home() {
                       <span className="material-symbols-outlined text-[20px]">send</span>
                       <span>Launch @EthioSeraHubBot</span>
                     </Link>
-                    <span className="font-body-sm text-body-sm text-on-surface-variant">Free forever • 24/7 uptime</span>
+                    <span className="font-body-sm text-body-sm text-on-surface-variant">Free for users • No registration fee</span>
                   </div>
                 </div>
                 <div className="lg:col-span-5 flex justify-center">
@@ -564,35 +564,55 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* TESTIMONIALS */}
+        {/* HOW WE VERIFY */}
         <section className="w-full py-space-xl bg-surface-container-low">
           <div className="max-w-[1440px] mx-auto px-margin">
             <div className="text-center max-w-2xl mx-auto mb-space-xl">
-              <span className="font-label-sm text-label-sm text-secondary uppercase font-bold tracking-widest">Ground Feedback</span>
-              <h2 className="font-headline-lg text-headline-lg text-primary tracking-tight mt-1">Empowering Ethiopia’s Rising Workforce</h2>
-              <p className="mt-space-xs font-body-md text-body-md text-on-surface-variant">See how job seekers, corporate recruiters, and macroeconomic researchers rely on EthioSeraHub.</p>
+              <span className="font-label-sm text-label-sm text-secondary uppercase font-bold tracking-widest">Verification & Transparency</span>
+              <h2 className="font-headline-lg text-headline-lg text-primary tracking-tight mt-1">How EthioSeraHub Handles Listings</h2>
+              <p className="mt-space-xs font-body-md text-body-md text-on-surface-variant">We do not claim user testimonials or guaranteed results. Instead, we publish how information is collected, labelled and corrected.</p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
               {[
-                { initials: "YA", name: "Yosef Assefa", role: "Software Graduate • Addis Ababa University", quote: "Finding authentic graduate recruitment in Addis used to mean scrolling 20 chaotic Telegram groups full of fake fees. EthioSeraHub screened out every scam and alerted me to the CBE Trainee cohort within minutes." },
-                { initials: "ST", name: "Selamawit Tadesse", role: "Senior HR Business Partner • FinTech Enterprise", quote: "As a recruiter in Bole, attracting specialized tech and telecommunications talent was tough. Through the Hub's verified employer ingest, we receive verified applicants who are directly qualified for our open engineering seats." },
-                { initials: "DB", name: "Dawit Bekele", role: "Economic Policy Analyst • Bole Sub-City", quote: "The dual calendar sync combined with the real-time NBE and ECX wire makes this my homepage every morning. Having institutional gazettes and commercial tenders side-by-side saves hours of research." },
-              ].map((t) => (
-                <div key={t.name} className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+                { title: "Source labels", body: "Every listing names the channel or publisher it came from, with a verified or unverified label based on source identity checks." },
+                { title: "Fee warnings", body: "Listings that ask for registration fees, interview payments or airtime top-ups are flagged or removed. Automated checks cannot catch everything." },
+                { title: "Corrections", body: "Errors and broken links can be reported and are reviewed against the original source. See the Corrections Policy." },
+              ].map((c) => (
+                <div key={c.title} className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center gap-1 text-secondary mb-space-sm">
-                      {[0, 1, 2, 3, 4].map((i) => (
-                        <span key={i} className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>star</span>
-                      ))}
-                    </div>
-                    <p className="font-body-md text-body-md text-on-surface italic">“{t.quote}”</p>
+                    <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-xs">{c.title}</h3>
+                    <p className="font-body-md text-body-md text-on-surface-variant">{c.body}</p>
                   </div>
-                  <div className="mt-space-lg pt-space-sm flex items-center gap-space-sm">
-                    <div className="h-10 w-10 rounded-full bg-surface-container flex items-center justify-center font-bold text-primary">{t.initials}</div>
-                    <div>
-                      <div className="font-label-md text-label-md font-bold text-on-surface">{t.name}</div>
-                      <div className="text-[12px] text-on-surface-variant">{t.role}</div>
-                    </div>
+                  <div className="mt-space-lg pt-space-sm">
+                    <Link href="/job-verification" className="text-primary font-semibold hover:underline">Read the verification policy →</Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* THREE CONTENT SOURCES */}
+        <section className="w-full py-space-xl bg-surface-container-low">
+          <div className="max-w-[1440px] mx-auto px-margin">
+            <div className="text-center max-w-2xl mx-auto mb-space-xl">
+              <span className="font-label-sm text-label-sm text-secondary uppercase font-bold tracking-widest">Content sources</span>
+              <h2 className="font-headline-lg text-headline-lg text-primary tracking-tight mt-1">Three ways EthioSeraHub creates value</h2>
+              <p className="mt-space-xs font-body-md text-body-md text-on-surface-variant">We combine direct submissions, attributed aggregation and original research instead of relying on a single feed.</p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
+              {[
+                { title: "Direct employer submissions", body: "Employers and recruiters post vacancies directly and freely. Submissions are reviewed before publication and labelled by origin and verification status.", href: "/submit", cta: "Post a job — free" },
+                { title: "Aggregated opportunities", body: "Jobs are collected from Telegram channels, company websites and other job platforms. Every listing names its source and links to the original post.", href: "/jobs", cta: "Browse jobs" },
+                { title: "Original intelligence and research", body: "We publish job market reports, salary insights, career guides and employment trends based on the data behind the platform.", href: "/insights", cta: "View insights" },
+              ].map((c) => (
+                <div key={c.title} className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+                  <div>
+                    <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-xs">{c.title}</h3>
+                    <p className="font-body-md text-body-md text-on-surface-variant">{c.body}</p>
+                  </div>
+                  <div className="mt-space-lg pt-space-sm">
+                    <Link href={c.href} className="text-primary font-semibold hover:underline">{c.cta} →</Link>
                   </div>
                 </div>
               ))}

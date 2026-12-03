@@ -10,6 +10,14 @@ function formatDate(value?: string): string {
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Ethiopian News",
+  description: "Ethiopian national and economic news aggregated from trusted publishers, with short summaries and links to original articles.",
+  alternates: { canonical: "/news" },
+};
+
 const PAGE_SIZE = 24;
 
 export default async function NewsPage({
@@ -30,31 +38,11 @@ export default async function NewsPage({
   return (
     <div className="min-h-screen bg-background text-on-surface">
       <main className="w-full pt-24 bg-background min-h-screen">
-        {/* Macro Economic Ticker Strip */}
-        <section className="w-full bg-surface-container-high py-2.5 overflow-x-auto shadow-sm">
-          <div className="max-w-[1440px] mx-auto px-margin flex items-center justify-between gap-space-lg text-nowrap min-w-[1020px]">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center w-2 h-2 rounded-full bg-secondary-container animate-pulse" />
-              <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-bold">Market Wire / የገበያ መረጃ</span>
-            </div>
-            <div className="flex items-center gap-space-lg font-body-sm text-body-sm">
-              <div className="flex items-center gap-2 bg-surface-container-lowest px-space-sm py-1 rounded-lg shadow-sm">
-                <span className="font-label-sm text-label-sm text-on-surface-variant font-medium">NBE Indicative USD:</span>
-                <span className="font-label-md text-label-md font-bold text-primary">122.45 / 124.90</span>
-              </div>
-              <div className="flex items-center gap-2 bg-surface-container-lowest px-space-sm py-1 rounded-lg shadow-sm">
-                <span className="font-label-sm text-label-sm text-on-surface-variant font-medium">CBE Selling:</span>
-                <span className="font-label-md text-label-md font-bold text-on-surface">125.10 ETB</span>
-              </div>
-              <div className="flex items-center gap-2 bg-surface-container-lowest px-space-sm py-1 rounded-lg shadow-sm">
-                <span className="font-label-sm text-label-sm text-on-surface-variant font-medium">ECX Sidama G1:</span>
-                <span className="font-label-md text-label-md font-semibold text-on-surface">4,820 ETB/Frasula</span>
-              </div>
-              <div className="flex items-center gap-2 bg-surface-container-lowest px-space-sm py-1 rounded-lg shadow-sm">
-                <span className="font-label-sm text-label-sm text-on-surface-variant font-medium">Urban Inflation:</span>
-                <span className="font-label-md text-label-md font-bold text-secondary">17.4%</span>
-              </div>
-            </div>
+        {/* News source note */}
+        <section className="w-full bg-surface-container-high py-2.5 shadow-sm">
+          <div className="max-w-[1440px] mx-auto px-margin flex items-center gap-2">
+            <span className="inline-flex items-center justify-center w-2 h-2 rounded-full bg-secondary-container animate-pulse" />
+            <span className="font-label-sm text-label-sm uppercase tracking-wider text-on-surface font-bold">Ethiopian news aggregated with source links. Market figures are not published here; verify with the original source or NBE.</span>
           </div>
         </section>
 
@@ -75,12 +63,12 @@ export default async function NewsPage({
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg mb-space-lg">
               <div className="max-w-4xl">
                 <div className="inline-flex items-center gap-1.5 bg-primary-container/10 text-primary-container px-2.5 py-1 rounded-full font-label-sm text-label-sm mb-2">
-                  <span className="material-symbols-outlined text-[15px]">verified</span>
-                  Official Civic Intelligence Feed
+                  <span className="material-symbols-outlined text-[15px]">article</span>
+                  News aggregation
                 </div>
                 <h1 className="font-headline-xl text-headline-xl text-on-surface tracking-tight mb-2">Ethiopian National &amp; Economic Intelligence Wire</h1>
                 <p className="font-body-lg text-body-lg text-on-surface-variant max-w-3xl leading-relaxed">
-                  High-velocity, multi-source civic reporting synchronized from {allArticles.length}+ verified dispatches across Ethiopian institutions, ministries, and trusted newsrooms.
+                  News headlines and short summaries collected from Ethiopian and international publishers, with links to the original articles.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-space-sm flex-shrink-0">
@@ -235,7 +223,7 @@ export default async function NewsPage({
                       <span className="material-symbols-outlined text-primary text-[20px]">sensors</span>
                       <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">Live Ingest Status</h3>
                     </div>
-                    <span className="bg-surface-container-low text-primary-container font-label-sm text-[10px] px-2 py-0.5 rounded-full font-bold">99.8% Uptime</span>
+                    <span className="bg-surface-container-low text-primary-container font-label-sm text-[10px] px-2 py-0.5 rounded-full font-bold">Monitored</span>
                   </div>
                   <p className="font-body-sm text-body-sm text-on-surface-variant mb-space-md">Automated crawler polling verified Ethiopian Telegram channels and press feeds.</p>
                   <div className="space-y-space-sm mb-space-md">

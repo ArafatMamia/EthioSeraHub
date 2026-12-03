@@ -20,6 +20,7 @@ export default function Header() {
     { href: "/submit", label: t.nav.postJob, modal: true },
     { href: "/news", label: t.nav.news },
     { href: "/sources", label: t.nav.sources },
+    { href: "/tools", label: "Free Tools" },
     { href: "/alerts", label: t.nav.alerts },
     { href: "/saved", label: t.nav.saved },
   ];

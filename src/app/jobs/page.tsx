@@ -6,6 +6,14 @@ import SortSelect from "./SortSelect";
 import PostJobTrigger from "@/components/PostJobTrigger";
 
 
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Jobs in Ethiopia",
+  description: "Browse verified job vacancies in Ethiopia from employers, UN agencies and Ethiopian Telegram channels, with source attribution and fee warnings.",
+  alternates: { canonical: "/jobs" },
+};
+
 const PAGE_SIZE = 24;
 
 type SearchParams = {
@@ -286,17 +294,17 @@ export default async function JobsPage({
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="material-symbols-outlined text-secondary-fixed text-[24px]">verified</span>
-                  <h3 className="font-headline-sm text-[16px] font-bold text-white tracking-tight">Zero-Fee Guarantee</h3>
+                  <h3 className="font-headline-sm text-[16px] font-bold text-white tracking-tight">Fee-warning policy</h3>
                 </div>
                 <p className="font-body-sm text-[12px] text-on-primary-container leading-relaxed">
-                  EthioSeraHub strictly bans and filters fraudulent agencies asking for payment, registration fees, or airtime cards.
+                  We flag listings that ask for payments. Automated checks cannot catch everything; verify on the employer's official page.
                 </p>
               </div>
 
               <div className="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col gap-space-xs">
                 <span className="font-headline-sm text-[14px] font-bold text-on-surface flex items-center justify-between">
                   <span>Top Sectors This Week</span>
-                  <span className="text-primary font-bold text-xs">+14% Growth</span>
+                  <span className="text-primary font-bold text-xs">Recent mix</span>
                 </span>
                 <div className="pt-2 flex flex-col gap-2">
                   {[

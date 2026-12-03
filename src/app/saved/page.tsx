@@ -2,6 +2,12 @@ import { Bookmark, Briefcase, Newspaper } from "lucide-react";
 import JobCard from "@/components/JobCard";
 import NewsCard from "@/components/NewsCard";
 import { getAllJobs, getArticles } from "@/lib/store";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Saved",
+  robots: { index: false, follow: true },
+};
 
 export const dynamic = "force-dynamic";
 
