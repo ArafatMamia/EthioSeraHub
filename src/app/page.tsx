@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getAllJobs, getArticles } from "@/lib/store";
 import { jobEmployer, jobSourceLabel, jobSummary, type Job } from "@/data/jobs";
@@ -27,6 +28,12 @@ function shortLocation(location: string): string {
 import { SOURCES } from "@/lib/sources";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  verification: {
+    google: "google410d851896f15986.html",
+  },
+};
 
 export default async function Home() {
   const jobs = await getAllJobs();
