@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { appendPosts, postFromMessage } from "@/lib/telegram/inbox";
 import { handlePrivateMessage } from "@/lib/telegram/commands";
-import { botConfigured, botMode, tgApi } from "@/lib/telegram/api";
+import { botConfigured, botEnvPresence, tgApi } from "@/lib/telegram/api";
 import { subscriberCount } from "@/lib/telegram/subscribers";
 import { rememberGroupChat } from "@/lib/telegram/group";
 
@@ -88,8 +88,10 @@ export async function GET() {
     }
   }
   return NextResponse.json({
+    endpoint: "/api/telegram/webhook",
     configured,
-    mode: botMode(),
+    mode: botEnvPresence().mode,
+    env: botEnvPresence(),
     webhookUrl,
     pendingUpdates: pending,
     lastError,

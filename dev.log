@@ -3,11 +3,8 @@ $ next dev --webpack -p "11002"
 - Local:         http://localhost:11002
 - Network:       http://169.254.188.5:11002
 - Environments: .env.local
-✓ Ready in 709ms
-✓ Running next.config.ts took 39ms
+✓ Ready in 1000ms
+✓ Running next.config.ts took 67ms
 [telegram] polling for bot updates every 20s
 
- GET / 200 in 1444ms (next.js: 350ms, application-code: 1095ms)
- GET /sources 200 in 1448ms (next.js: 350ms, application-code: 1098ms)
- GET / 200 in 216ms (next.js: 5ms, application-code: 211ms)
- GET / 200 in 106ms (next.js: 3ms, application-code: 103ms)
+○ Compiling /page ...

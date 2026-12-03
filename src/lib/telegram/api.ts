@@ -13,6 +13,17 @@ export function botConfigured(): boolean {
   return botToken().length > 0;
 }
 
+/** Safe presence snapshot for logs and health checks. Never returns values. */
+export function botEnvPresence() {
+  return {
+    token: botConfigured(),
+    group: (process.env.TELEGRAM_GROUP_CHAT_ID || "").trim().length > 0,
+    mode: botMode(),
+    runtime: `node ${process.version}`,
+    environment: process.env.NETLIFY ? "netlify" : process.env.NODE_ENV || "unknown",
+  };
+}
+
 /** "webhook" in production (Telegram pushes updates), "polling" locally. */
 export function botMode(): "webhook" | "polling" {
   return (process.env.TELEGRAM_BOT_MODE || "").trim().toLowerCase() === "webhook" ? "webhook" : "polling";
@@ -27,6 +38,7 @@ export async function tgApi<T = any>(
   if (!token) throw new TelegramError("TELEGRAM_BOT_TOKEN not set");
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const started = Date.now();
   try {
     const res = await fetch(`${API_BASE}/bot${token}/${method}`, {
       method: "POST",
@@ -36,6 +48,10 @@ export async function tgApi<T = any>(
       cache: "no-store",
     });
     const data: any = await res.json().catch(() => null);
+    console.log(
+      `[telegram] ${method} status=${res.status} ok=${Boolean(data?.ok)} ms=${Date.now() - started}` +
+        (data?.description ? ` description=${String(data.description).slice(0, 120)}` : ""),
+    );
     if (!res.ok || !data?.ok) {
       throw new TelegramError(data?.description || `Telegram ${method} failed: ${res.status}`);
     }
