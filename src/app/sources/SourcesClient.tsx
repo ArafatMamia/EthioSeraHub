@@ -82,7 +82,7 @@ export default function SourcesClient({ sources, articles }: { sources: SourceCo
     <div key={s.id} className="channel-card p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all group flex items-center justify-between gap-space-xs" data-cat={s.pillar}>
       <div className="flex items-center gap-space-sm min-w-0">
         <div className="relative w-10 h-10 rounded-full overflow-hidden bg-primary-container text-on-primary flex items-center justify-center font-bold flex-shrink-0 text-xs">
-          {s.kind === "telegram-web" ? "TG" : "RSS"}
+          {s.kind === "telegram-web" || s.kind === "telegram-group" ? "TG" : "RSS"}
           <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-surface-container-lowest ${s.verified ? "bg-secondary-container" : "bg-primary-fixed-dim"}`} />
         </div>
         <div className="min-w-0">

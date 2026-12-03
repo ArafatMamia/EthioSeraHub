@@ -6,12 +6,10 @@ export const SOURCES: SourceConfig[] = [
   { id: "seed-news", kind: "manual", name: "EthioSeraHub seed data", pillar: "news", enabled: false, verified: true },
   // Example RSS job boards (configure real URLs)
   { id: "rss-jobs-1", kind: "rss", name: "Example jobs RSS", pillar: "jobs", url: "", enabled: false, verified: false },
-  // Job aggregators (RSS)
-  { id: "rss-jobs-srafelagi", kind: "rss", name: "Srafelagi", pillar: "jobs", url: "https://srafelagi.com/feed/", enabled: true, verified: true },
   // Telegram job channels (public web, no token needed)
+  { id: "tg-jobs-freelance", kind: "telegram-web", name: "Afriwork (Freelance Ethiopia)", pillar: "jobs", channel: "@freelance_ethio", enabled: true, verified: false },
   { id: "tg-jobs-effoy", kind: "telegram-web", name: "EffoyJobs", pillar: "jobs", channel: "@effoyjobs", enabled: true, verified: false },
   { id: "tg-jobs-harmee", kind: "telegram-web", name: "Harmeejobs", pillar: "jobs", channel: "@harmeejobs", enabled: true, verified: false },
-  { id: "tg-jobs-freelance", kind: "telegram-web", name: "Afriwork (Freelance Ethiopia)", pillar: "jobs", channel: "@freelance_ethio", enabled: true, verified: false },
   { id: "tg-jobs-ethiojobs", kind: "telegram-web", name: "Ethiojobs", pillar: "jobs", channel: "@ethiojobsofficial", enabled: true, verified: false },
   { id: "tg-jobs-fana", kind: "telegram-web", name: "Fanajobs", pillar: "jobs", channel: "@fanajobs", enabled: true, verified: false },
   { id: "tg-jobs-hahu", kind: "telegram-web", name: "HaHuJobs", pillar: "jobs", channel: "@hahujobs", enabled: true, verified: false },
@@ -28,6 +26,8 @@ export const SOURCES: SourceConfig[] = [
   { id: "tg-jobs-hawassa", kind: "telegram-web", name: "Hawassa Jobs", pillar: "jobs", channel: "@hawassajobs", enabled: true, verified: true },
   { id: "tg-jobs-abay", kind: "telegram-web", name: "Abay Jobs", pillar: "jobs", channel: "@abayjobscom", enabled: true, verified: true },
   { id: "tg-jobs-mols", kind: "telegram-web", name: "Ministry of Labor and Skills", pillar: "jobs", channel: "@fdre_molsofficial", enabled: true, verified: true },
+  // Private review group: user submissions from /submit are posted here and read back.
+  { id: "tg-jobs-submissions", kind: "telegram-group", name: "EthioSeraHub Submissions", pillar: "jobs", channel: "@ethioserahub", enabled: true, verified: true },
   { id: "tg-news-tikvah", kind: "telegram-web", name: "Tikvah Ethiopia (Telegram)", pillar: "news", channel: "@tikvahethiopia", enabled: true, verified: false },
   // Ethiopian news Telegram channels
   { id: "tg-news-fana", kind: "telegram-web", name: "Fana Television", pillar: "news", channel: "@fanatelevision", enabled: true, verified: false },
@@ -49,6 +49,9 @@ export const SOURCES: SourceConfig[] = [
   { id: "rss-news-ethiopiaobserver", kind: "rss", name: "Ethiopia Observer", pillar: "news", url: "https://ethiopiaobserver.com/feed/", enabled: true, verified: true },
   // Example RSS news feeds
   { id: "rss-news-1", kind: "rss", name: "Example news RSS", pillar: "news", url: "", enabled: false, verified: false },
+  // Srafelagi is itself a job aggregator: it is listed and fetched last so the
+  // original sources win when the same vacancy appears in several places.
+  { id: "rss-jobs-srafelagi", kind: "rss", name: "Srafelagi", pillar: "jobs", url: "https://srafelagi.com/feed/", enabled: true, verified: true },
 ];
 
 export function enabledSources(pillar?: "jobs" | "news"): SourceConfig[] {

@@ -1,5 +1,5 @@
 import type { SourceAdapter, SourceConfig, RawJob, RawArticle } from "../types";
-import { htmlToText } from "@/lib/text";
+import { htmlToText, extractDeadline, extractEmployer, detectLanguage } from "@/lib/text";
 
 function getTag(xml: string, tag: string): string {
   const re = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, "i");
@@ -83,9 +83,7 @@ export const rssAdapter: SourceAdapter = {
         return {
           id: `${source.id}-${i}-${Date.now()}`,
           title,
-          // The feed is the source, not the employer: leave the employer blank
-          // until it can be read from the listing itself.
-          organization: "",
+          organization: extractEmployer(desc),
           description: desc ? desc.slice(0, 1500) : undefined,
           category: "Information Technology",
           location: "",
@@ -93,9 +91,9 @@ export const rssAdapter: SourceAdapter = {
           employmentType: "Full-time",
           experience: "",
           education: "",
-          deadline: "",
+          deadline: extractDeadline(desc),
           published: pub ? new Date(pub).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10),
-          language: "English",
+          language: detectLanguage(desc),
           arrangement: "On-site",
           skills: [],
           responsibilities: [],

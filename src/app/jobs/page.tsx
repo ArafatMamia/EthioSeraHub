@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { getJobs } from "@/lib/store";
 import { jobEmployer, jobSourceLabel, jobSummary } from "@/data/jobs";
+import { botConfigured } from "@/lib/telegram/api";
+import { groupChatId } from "@/lib/telegram/group";
+import PostJobForm from "./PostJobForm";
 
 const PAGE_SIZE = 24;
 
@@ -11,6 +14,7 @@ export default async function JobsPage({
 }) {
   const sp = await searchParams;
   const allJobs = getJobs();
+  const canPostJob = botConfigured() && Boolean(groupChatId());
   const totalPages = Math.max(1, Math.ceil(allJobs.length / PAGE_SIZE));
   const requested = parseInt(sp?.page || "1", 10);
   const page = Math.min(totalPages, Math.max(1, isNaN(requested) ? 1 : requested));
@@ -170,6 +174,8 @@ export default async function JobsPage({
                 </div>
               </div>
 
+              <PostJobForm connected={canPostJob} />
+
               <div className="bg-primary-container text-on-primary rounded-2xl p-space-md shadow-sm relative overflow-hidden flex flex-col gap-space-xs">
                 <div className="absolute -right-4 -bottom-4 opacity-10 text-on-primary pointer-events-none">
                   <span className="material-symbols-outlined text-[120px]">verified_user</span>
@@ -259,9 +265,6 @@ export default async function JobsPage({
                   </div>
 
                   <div className="flex items-start gap-space-md">
-                    <div className="w-14 h-14 rounded-xl bg-surface-container-low flex items-center justify-center flex-shrink-0 overflow-hidden shadow-xs text-primary font-bold text-lg">
-                      {(employer || "?").slice(0, 2).toUpperCase()}
-                    </div>
                     <div className="flex flex-col gap-1 flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-headline-sm text-[14px] font-bold text-primary hover:underline cursor-pointer">

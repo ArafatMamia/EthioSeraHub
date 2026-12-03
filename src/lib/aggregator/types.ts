@@ -1,7 +1,7 @@
 import type { Job } from "@/data/jobs";
 import type { Article } from "@/data/news";
 
-export type SourceKind = "rss" | "telegram" | "telegram-web" | "html" | "manual" | "api";
+export type SourceKind = "rss" | "telegram" | "telegram-web" | "telegram-group" | "html" | "manual" | "api";
 
 export type SourceConfig = {
   id: string;

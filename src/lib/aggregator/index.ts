@@ -3,6 +3,7 @@ import { manualAdapter } from "./adapters/manual";
 import { rssAdapter } from "./adapters/rss";
 import { telegramAdapter } from "./adapters/telegram";
 import { telegramWebAdapter } from "./adapters/telegramweb";
+import { telegramGroupAdapter } from "./adapters/telegramgroup";
 import { dedupJobs, dedupArticles } from "./dedup";
 import { getJobs, saveJobs, getArticles, saveArticles, activeJobs, sanitizeText } from "@/lib/store";
 import { syncBotInbox } from "@/lib/telegram/inbox";
@@ -16,6 +17,7 @@ const ADAPTERS: Record<string, any> = {
   rss: rssAdapter,
   telegram: telegramAdapter,
   "telegram-web": telegramWebAdapter,
+  "telegram-group": telegramGroupAdapter,
 };
 
 function adapterFor(kind: string) {
@@ -27,7 +29,11 @@ export async function runAggregation(pillar?: "jobs" | "news", origin?: string) 
   // private commands are answered with links back to this origin.
   await syncBotInbox(origin);
 
-  const sources = enabledSources(pillar);
+  // Srafelagi is itself a jobs aggregator; fetching it last lets direct
+  // sources win dedup when the same vacancy appears in several places.
+  const sources = enabledSources(pillar).sort(
+    (a, b) => Number(a.id === "rss-jobs-srafelagi") - Number(b.id === "rss-jobs-srafelagi"),
+  );
   const allJobs: Job[] = [...getJobs()];
   const allArticles: Article[] = [...getArticles()];
   const errors: { source: string; error: string }[] = [];

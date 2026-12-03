@@ -3,6 +3,7 @@ import { activeJobs, getArticles, getJobs } from "@/lib/store";
 import { countdownLabel, jobEmployer, type Job } from "@/data/jobs";
 import type { Article } from "@/data/news";
 import { deactivateSubscriber, subscriberCount, upsertSubscriber } from "./subscribers";
+import { rememberGroupChat } from "./group";
 
 /** Public origin used inside bot links. */
 export function siteBase(origin?: string): string {
@@ -70,6 +71,19 @@ function welcomeText(base: string): string {
 export async function handlePrivateMessage(msg: any, origin?: string): Promise<void> {
   const chatId = Number(msg?.chat?.id);
   if (!chatId) return;
+
+  // Linking helper: forwarding any message from the private group to the bot
+  // records that group's id (works even if the bot never saw the join event).
+  const forwarded = msg?.forward_from_chat || msg?.forward_origin?.chat;
+  if (forwarded && (forwarded.type === "group" || forwarded.type === "supergroup")) {
+    rememberGroupChat(forwarded.id, forwarded.title);
+    await sendMessage(
+      chatId,
+      `✅ Linked the group “${escapeHtml(forwarded.title || "EthioSeraHub")}”. Job submissions from the website will now be posted there.`,
+    );
+    return;
+  }
+
   const base = siteBase(origin);
   const raw = (msg?.text || "").trim();
   const command = raw.split(/\s+/)[0].toLowerCase().replace(/@\w+$/, "");

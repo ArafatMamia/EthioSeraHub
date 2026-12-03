@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { botConfigured, botMode, tgApi } from "./api";
 import { handlePrivateMessage } from "./commands";
+import { rememberGroupChat } from "./group";
 
 /** A channel post as the bot sees it, flattened for storage. */
 export type BotPost = {
@@ -123,7 +124,14 @@ export async function syncBotInbox(origin?: string): Promise<void> {
         timeout: 0,
         // "message" carries the private /start and /jobs conversations; without
         // it polling mode would never answer the bot's users.
-        allowed_updates: ["channel_post", "edited_channel_post", "message"],
+        allowed_updates: [
+          "channel_post",
+          "edited_channel_post",
+          "message",
+          // Capture the private group when the bot is added or made admin.
+          "my_chat_member",
+          "chat_member",
+        ],
       });
       if (Array.isArray(updates) && updates.length) {
         const posts = updates
@@ -132,9 +140,37 @@ export async function syncBotInbox(origin?: string): Promise<void> {
           .filter((p): p is BotPost => Boolean(p));
         if (posts.length) appendPosts(posts);
 
-        const messages = updates
-          .map((u) => u.message)
-          .filter((m) => m && m.chat?.type === "private");
+        // Remember a group as soon as the bot joins or is promoted there, so
+        // /submit can post to it even before anyone sends a message.
+        const membership = updates
+          .map((u) => u.my_chat_member || u.chat_member)
+          .filter(Boolean);
+        for (const m of membership) {
+          const chat = m.chat;
+          if (chat && (chat.type === "group" || chat.type === "supergroup")) {
+            rememberGroupChat(chat.id, chat.title);
+          }
+        }
+
+        const allMessages = updates.map((u) => u.message).filter(Boolean);
+
+        // Posts made directly in the private EthioSeraHub group are captured
+        // here so they render on the site without waiting for /submit.
+        const groupMessages = allMessages.filter(
+          (m) => m.chat?.type === "group" || m.chat?.type === "supergroup",
+        );
+        if (groupMessages.length) {
+          const groupPosts = groupMessages
+            .map((m) => postFromMessage(m))
+            .filter((p): p is BotPost => Boolean(p));
+          if (groupPosts.length) {
+            appendPosts(groupPosts);
+            const last = groupPosts[groupPosts.length - 1];
+            rememberGroupChat(last.chat, last.chatTitle);
+          }
+        }
+
+        const messages = allMessages.filter((m) => m.chat?.type === "private");
         for (const message of messages) {
           try {
             await handlePrivateMessage(message, origin);

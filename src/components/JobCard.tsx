@@ -11,9 +11,6 @@ export default function JobCard({ job }: { job: Job }) {
   return (
     <Link href={`/jobs/${job.id}`} className="card p-4 block hover:shadow-md transition-shadow">
       <div className="flex items-start gap-3 text-left" dir="ltr">
-        <div className="h-11 w-11 rounded-xl flex items-center justify-center font-bold text-sm shrink-0" style={{ background: "var(--primary-soft)", color: "var(--primary)" }}>
-          {(job.organization || "?").slice(0, 2).toUpperCase()}
-        </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <h3 className="font-semibold text-base truncate">{job.title}</h3>

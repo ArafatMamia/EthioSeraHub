@@ -1,5 +1,5 @@
 import type { SourceAdapter, SourceConfig, RawArticle, RawJob } from "../types";
-import { htmlToText, normalizeDescription, detectLanguage } from "@/lib/text";
+import { htmlToText, normalizeDescription, detectLanguage, extractDeadline, extractEmployer } from "@/lib/text";
 import { botConfigured } from "@/lib/telegram/api";
 import { postsForChannel, syncBotInbox, botPostDate, type BotPost } from "@/lib/telegram/inbox";
 import { cacheTelegramPhoto } from "@/lib/telegram/media";
@@ -133,10 +133,12 @@ export function parseJob(text: string, source: SourceConfig, i: number, now: str
   const urlMatch = text.match(/https?:\/\/[^\s]+/);
   const applicationLink = urlMatch ? urlMatch[0] : postUrl;
 
-  const deadline = parseDeadline(text);
+  const deadline = parseDeadline(text) || extractDeadline(text);
 
   const employmentType = /contract/i.test(text) ? "Contract" : /part[- ]?time/i.test(text) ? "Part-time" : /intern/i.test(text) ? "Internship" : "Full-time";
   const arrangement = /remote/i.test(text) ? "Remote" : /hybrid/i.test(text) ? "Hybrid" : "On-site";
+
+  if (!organization) organization = extractEmployer(text);
 
   const category = /IT|software|developer|tech/i.test(text) ? "Information Technology"
     : /finance|account/i.test(text) ? "Finance & Accounting"
