@@ -1,9 +1,6 @@
 import Link from "next/link";
 import { getAllJobs } from "@/lib/store";
 import { jobEmployer, jobSourceLabel, jobSummary } from "@/data/jobs";
-import { botConfigured } from "@/lib/telegram/api";
-import { groupChatId } from "@/lib/telegram/group";
-import PostJobForm from "./PostJobForm";
 import JobsFilter from "./JobsFilter";
 import SortSelect from "./SortSelect";
 
@@ -49,7 +46,6 @@ export default async function JobsPage({
 }) {
   const sp = await searchParams;
   const allJobs = await getAllJobs();
-  const canPostJob = botConfigured() && Boolean(groupChatId());
 
   const q = (sp?.q || "").trim().slice(0, 120);
   const location = (sp?.location || "").trim();
@@ -261,7 +257,25 @@ export default async function JobsPage({
                 </div>
               </div>
 
-              <PostJobForm connected={canPostJob} />
+              <div className="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col gap-space-sm">
+                <div className="flex items-center justify-between">
+                  <span className="font-headline-sm text-[15px] font-bold text-on-surface flex items-center gap-1">
+                    <span className="material-symbols-outlined text-[18px] text-primary">post_add</span>
+                    Post a Job
+                  </span>
+                  <span className="text-[10px] bg-primary-fixed text-on-primary-fixed-variant px-1.5 py-0.5 rounded-full font-semibold">Free</span>
+                </div>
+                <p className="font-body-sm text-[12px] text-outline leading-tight">
+                  Share a vacancy with thousands of job seekers across Ethiopia — 100% free, no fees ever.
+                </p>
+                <Link
+                  href="/submit"
+                  className="inline-flex items-center justify-center gap-1.5 bg-primary text-on-primary hover:bg-primary-container px-3 py-2 rounded-lg font-label-md text-label-md font-bold transition-all shadow-sm"
+                >
+                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                  Go to Post a Job
+                </Link>
+              </div>
 
               <div className="bg-primary-container text-on-primary rounded-2xl p-space-md shadow-sm relative overflow-hidden flex flex-col gap-space-xs">
                 <div className="absolute -right-4 -bottom-4 opacity-10 text-on-primary pointer-events-none">

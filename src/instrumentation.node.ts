@@ -12,8 +12,24 @@ const POLL_INTERVAL_MS = 20000;
 const AGGREGATE_JOBS_MS = 60 * 1000;
 const AGGREGATE_NEWS_MS = 60 * 1000;
 
-if (process.env.NEXT_PHASE !== "phase-production-build") {
-  void start();
+/** A serverless function is frozen or killed after a response, so a 60-second
+ * aggregation loop there does not work: it either runs during a request and
+ * times it out, or is cut off mid-run. Polling and aggregation stay a
+ * long-lived-server feature. */
+function serverless(): boolean {
+  return Boolean(
+    process.env.NETLIFY ||
+      process.env.VERCEL ||
+      process.env.AWS_LAMBDA_FUNCTION_NAME ||
+      process.env.LAMBDA_TASK_ROOT ||
+      process.env.BACKGROUND_JOBS === "off",
+  );
+}
+
+if (process.env.NEXT_PHASE !== "phase-production-build" && !serverless()) {
+  start().catch((err) => {
+    console.warn(`[background] disabled: ${(err as Error).message}`);
+  });
 }
 
 async function start() {
