@@ -155,6 +155,9 @@ export default function JobsFilter({
         <Link href={chip({ q: "Bole" })} className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-label-sm text-label-sm transition-colors shadow-xs ${values.q === "Bole" ? "bg-primary text-on-primary" : "bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface"}`}>
           Bole Sub-City
         </Link>
+        <Link href={chip({ source: values.source === "EthioSeraHub Submissions" ? "" : "EthioSeraHub Submissions" })} className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-label-sm text-label-sm transition-colors shadow-xs ${values.source === "EthioSeraHub Submissions" ? "bg-primary text-on-primary" : "bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface"}`}>
+          via EthioSeraHub Submissions
+        </Link>
         <Link href={chip({ location: values.location === "remote" ? "" : "remote" })} className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-label-sm text-label-sm transition-colors shadow-xs ${values.location === "remote" ? "bg-primary text-on-primary" : "bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface"}`}>
           Remote / Hybrid
         </Link>

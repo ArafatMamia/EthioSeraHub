@@ -111,6 +111,11 @@ export default async function JobsPage({
   const jobs = results.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const sources = tally(allJobs.map((j) => j.source));
+  // Keep the submissions source filterable even before any submitted job
+  // exists, so visitors can filter by it at all times.
+  if (!sources.some((s) => s.value === "EthioSeraHub Submissions")) {
+    sources.push({ value: "EthioSeraHub Submissions", count: 0 });
+  }
   const categories = tally(allJobs.map((j) => j.category));
   const types = tally(allJobs.map((j) => j.employmentType)).slice(0, 6);
   const values = {
