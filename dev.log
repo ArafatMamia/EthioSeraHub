@@ -184,3 +184,41 @@ $ next dev --webpack -p "11002"
  GET / 200 in 372ms (next.js: 84ms, application-code: 288ms)
  GET /jobs 200 in 662ms (next.js: 109ms, application-code: 553ms)
  GET /jobs 200 in 272ms (next.js: 5ms, application-code: 267ms)
+[telegram] getUpdates status=200 ok=true ms=297
+[telegram] getUpdates status=200 ok=true ms=305
+ GET / 200 in 412ms (next.js: 3ms, application-code: 409ms)
+ GET /sources 200 in 916ms (next.js: 1.8ms, application-code: 914ms)
+ GET /jobs 200 in 1000ms (next.js: 3ms, application-code: 997ms)
+ GET /jobs 200 in 150ms (next.js: 3ms, application-code: 147ms)
+ GET /submit 200 in 270ms (next.js: 209ms, application-code: 61ms)
+[telegram] getUpdates status=200 ok=true ms=321
+[telegram] getUpdates status=200 ok=true ms=386
+[telegram] getUpdates status=200 ok=true ms=529
+ GET /submit 200 in 1144ms (next.js: 350ms, application-code: 794ms)
+ GET /sources 200 in 692ms (next.js: 90ms, application-code: 603ms)
+ GET /jobs 200 in 807ms (next.js: 63ms, application-code: 744ms)
+[telegram] getUpdates status=200 ok=true ms=393
+[telegram] getUpdates status=200 ok=true ms=300
+[telegram] getUpdates status=200 ok=true ms=308
+[telegram] getUpdates status=200 ok=true ms=313
+ GET /submit 200 in 329ms (next.js: 5ms, application-code: 324ms)
+ GET /sources 200 in 1161ms (next.js: 1.8ms, application-code: 1160ms)
+ GET /jobs 200 in 1312ms (next.js: 2ms, application-code: 1310ms)
+ GET / 200 in 231ms (next.js: 94ms, application-code: 137ms)
+ GET /jobs 200 in 183ms (next.js: 9ms, application-code: 173ms)
+ GET / 200 in 174ms (next.js: 4ms, application-code: 170ms)
+[telegram] getUpdates status=200 ok=true ms=291
+ GET /sources 200 in 182ms (next.js: 8ms, application-code: 174ms)
+ GET / 200 in 429ms (next.js: 5ms, application-code: 424ms)
+ GET /jobs 200 in 229ms (next.js: 35ms, application-code: 194ms)
+ GET /sources 200 in 170ms (next.js: 45ms, application-code: 125ms)
+ GET / 200 in 823ms (next.js: 291ms, application-code: 531ms)
+ GET /jobs 200 in 309ms (next.js: 61ms, application-code: 249ms)
+ GET /news 200 in 309ms (next.js: 118ms, application-code: 191ms)
+ GET / 200 in 154ms (next.js: 33ms, application-code: 121ms)
+ GET /sources 200 in 232ms (next.js: 23ms, application-code: 209ms)
+ GET / 200 in 530ms (next.js: 79ms, application-code: 451ms)
+ GET /jobs 200 in 210ms (next.js: 23ms, application-code: 187ms)
+[telegram] getUpdates status=200 ok=true ms=367
+[telegram] getUpdates status=200 ok=true ms=314
+[telegram] getUpdates status=200 ok=true ms=306

@@ -7,6 +7,7 @@ import { normalizeDescription, extractDeadline, extractEmployer } from "@/lib/te
 import jobsSnapshot from "@/data/snapshot/jobs.json";
 import articlesSnapshot from "@/data/snapshot/articles.json";
 import { readHostedJobs } from "@/lib/hosted-store";
+import { isServerless } from "@/lib/runtime";
 
 const DATA_DIR = path.join(process.cwd(), ".data");
 
@@ -63,7 +64,8 @@ function sanitizeArticle(a: any): any {
 
 function readJson<T>(file: string, fallback: T): T {
   try {
-    ensureDir();
+    // Read-only: creating the directory here fails on a hosted filesystem and
+    // would send us to `fallback` before the committed snapshot is tried.
     const p = path.join(DATA_DIR, file);
     if (!fs.existsSync(p)) return fallback;
     const raw = fs.readFileSync(p, "utf8");
@@ -80,6 +82,9 @@ function readJson<T>(file: string, fallback: T): T {
 }
 
 function writeJson(file: string, value: unknown) {
+  // A hosted filesystem is read-only (ENOENT on mkdir /var/task/.data). Nothing
+  // reads these writes there: pages use the committed snapshot.
+  if (isServerless()) return;
   try {
     ensureDir();
     const p = path.join(DATA_DIR, file);

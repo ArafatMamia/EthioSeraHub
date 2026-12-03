@@ -3,6 +3,7 @@ import { getAllJobs } from "@/lib/store";
 import { jobEmployer, jobSourceLabel, jobSummary } from "@/data/jobs";
 import JobsFilter from "./JobsFilter";
 import SortSelect from "./SortSelect";
+import PostJobTrigger from "@/components/PostJobTrigger";
 
 
 const PAGE_SIZE = 24;
@@ -268,13 +269,10 @@ export default async function JobsPage({
                 <p className="font-body-sm text-[12px] text-outline leading-tight">
                   Share a vacancy with thousands of job seekers across Ethiopia — 100% free, no fees ever.
                 </p>
-                <Link
-                  href="/submit"
-                  className="inline-flex items-center justify-center gap-1.5 bg-primary text-on-primary hover:bg-primary-container px-3 py-2 rounded-lg font-label-md text-label-md font-bold transition-all shadow-sm"
-                >
-                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                  Go to Post a Job
-                </Link>
+                <PostJobTrigger className="inline-flex items-center justify-center gap-1.5 bg-primary text-on-primary hover:bg-primary-container px-3 py-2 rounded-lg font-label-md text-label-md font-bold transition-all shadow-sm">
+                  <span className="material-symbols-outlined text-[16px]">post_add</span>
+                  Post a Job
+                </PostJobTrigger>
               </div>
 
               <div className="bg-primary-container text-on-primary rounded-2xl p-space-md shadow-sm relative overflow-hidden flex flex-col gap-space-xs">
