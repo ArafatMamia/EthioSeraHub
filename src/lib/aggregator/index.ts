@@ -6,6 +6,7 @@ import { telegramWebAdapter } from "./adapters/telegramweb";
 import { telegramGroupAdapter } from "./adapters/telegramgroup";
 import { dedupJobs, dedupArticles } from "./dedup";
 import { normalizeJob } from "./normalize";
+import { pruneDeletedByWindow } from "./prune";
 import { getJobs, saveJobs, getArticles, saveArticles, activeJobs, sanitizeText } from "@/lib/store";
 import { syncBotInbox, removePosts } from "@/lib/telegram/inbox";
 import { submissionExists } from "@/lib/telegram/submissions";
@@ -31,11 +32,6 @@ type Window = { min: number; max: number; ids: number[] };
 
 /** Message id embedded in a Telegram job id (`<source>-tw-<id>`) or in a saved
  * submission (`tg-jobs-submissions-<id>`). */
-function messageIdFromJobId(id: string): number | null {
-  const m = /-tw-(\d+)$/.exec(id) || /^tg-jobs-submissions-(\d+)$/.exec(id);
-  return m ? Number(m[1]) : null;
-}
-
 export type AggregationResult = {
   jobs: number;
   articles: number;
@@ -132,19 +128,10 @@ async function runAggregationOnce(pillar?: "jobs" | "news", origin?: string): Pr
   let merged = dedupJobs([...existing, ...fetched]);
   const beforePrune = merged.length;
 
-  // A Telegram post that was deleted is absent from the fresh window. Jobs
-  // inside that window whose message no longer exists are dropped; older jobs
-  // outside the fetched window are left alone (they merely scrolled off).
-  for (const [sourceId, { name, win }] of windows) {
-    const ids = new Set(win.ids);
-    merged = merged.filter((j) => {
-      if (j.source !== name && !j.id.startsWith(`${sourceId}-`)) return true;
-      const mid = messageIdFromJobId(j.id);
-      if (mid == null) return true;
-      if (mid < win.min || mid > win.max) return true;
-      return ids.has(mid);
-    });
-  }
+  // A Telegram post that was deleted is absent from the fresh window, so its
+  // job is dropped right away instead of waiting for the deadline.
+  const pruned = pruneDeletedByWindow(merged, windows);
+  merged = pruned.jobs;
 
   // Telegram does not send deletion updates, so probe saved submissions. The
   // mirrored inbox post is removed too, otherwise it would be re-ingested.

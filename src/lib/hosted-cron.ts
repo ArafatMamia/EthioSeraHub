@@ -2,6 +2,7 @@ import type { Job } from "@/data/jobs";
 import { enabledSources } from "@/lib/sources";
 import { normalizeJob } from "@/lib/aggregator/normalize";
 import { dedupJobs } from "@/lib/aggregator/dedup";
+import { pruneDeletedByWindow, jobMessageId, type MessageWindow } from "@/lib/aggregator/prune";
 import { manualAdapter } from "@/lib/aggregator/adapters/manual";
 import { rssAdapter } from "@/lib/aggregator/adapters/rss";
 import { telegramAdapter } from "@/lib/aggregator/adapters/telegram";
@@ -12,6 +13,7 @@ import { activeJobs, getJobs } from "@/lib/store";
 import { readHostedJobs, writeHostedJobs, acquireRunLock, releaseRunLock, hostedKv, storageKind } from "@/lib/hosted-store";
 import { botConfigured, escapeHtml, sendMessage } from "@/lib/telegram/api";
 import { groupChatId } from "@/lib/telegram/group";
+import { submissionExists } from "@/lib/telegram/submissions";
 
 /**
  * Serverless job aggregation.
@@ -21,6 +23,11 @@ import { groupChatId } from "@/lib/telegram/group";
  * writes what it collected to persistent storage, and stores a cursor so the
  * next run (5 minutes later) continues where this one stopped. Every run is
  * guarded by a lock, so two invocations can never aggregate at once.
+ *
+ * The feed has to track Telegram, not just application deadlines:
+ * - a message missing from a freshly fetched id window was deleted → job removed
+ * - a group message the bot can no longer see (deleted) → job removed
+ * - a message that comes back with different text was edited → job replaced
  */
 
 const ADAPTERS: Record<string, { fetch(source: SourceConfig): Promise<SourceFetchResult> }> = {
@@ -39,11 +46,15 @@ const SOURCE_TIMEOUT_MS = 8000;
 const SOURCE_ATTEMPTS = 2;
 const MAX_PUBLISH_PER_RUN = 5;
 const MAX_PUBLISHED_TRACKED = 1500;
+/** Telegram existence checks cost one API call each, so they rotate across runs. */
+const MAX_EXISTENCE_PROBES = 5;
+const GROUP_SOURCE_NAME = "EthioSeraHub Submissions";
 
 export type SourceFailure = { count: number; lastError: string; lastAt: string };
 
 export type AggregationState = {
   cursor: number;
+  probeCursor: number;
   lastRunAt?: string;
   lastSuccessAt?: string;
   lastDurationMs?: number;
@@ -55,6 +66,7 @@ export type AggregationState = {
 
 const EMPTY_STATE: AggregationState = {
   cursor: 0,
+  probeCursor: 0,
   published: [],
   failures: {},
   stats: { runs: 0, failedRuns: 0, jobsStored: 0, jobsPublished: 0 },
@@ -71,6 +83,9 @@ export type AggregationRun = {
   collected: number;
   duplicate: number;
   expired: number;
+  refreshed: number;
+  probed: number;
+  removedDeleted: number;
   stored: number;
   published: number;
   publishError?: string;
@@ -97,6 +112,7 @@ async function readState(): Promise<AggregationState> {
     if (!stored || typeof stored !== "object") return { ...EMPTY_STATE };
     return {
       cursor: Number.isFinite(stored.cursor) ? Number(stored.cursor) : 0,
+      probeCursor: Number.isFinite(stored.probeCursor) ? Number(stored.probeCursor) : 0,
       lastRunAt: stored.lastRunAt,
       lastSuccessAt: stored.lastSuccessAt,
       lastDurationMs: stored.lastDurationMs,
@@ -127,6 +143,64 @@ function jobMessage(job: Job, site: string): string {
   return lines.join("\n");
 }
 
+/** Jobs that came from posts in the EthioSeraHub group, so their message id can
+ * be checked against the group directly. Channel posts are covered by windows. */
+function isGroupJob(job: Job): boolean {
+  return (
+    job.id.startsWith("tg-hosted-") ||
+    job.id.startsWith("tg-jobs-submissions-") ||
+    job.source === GROUP_SOURCE_NAME
+  );
+}
+
+/**
+ * Removes jobs whose group message no longer exists.
+ *
+ * Telegram sends no notification when a post is deleted, so the only way to know
+ * is to ask: editing a message that is gone fails with "message not found".
+ * Checks are capped and rotate, so every recent group job is revisited over a
+ * few runs without spending the whole budget on API calls.
+ */
+async function probeDeletedGroupJobs(
+  jobs: Job[],
+  cursor: number,
+  remainingMs: number,
+): Promise<{ jobs: Job[]; removed: number; checked: number; cursor: number }> {
+  const candidates = jobs
+    .filter((j) => isGroupJob(j) && jobMessageId(j.id) != null)
+    .sort((a, b) => Date.parse(b.published || "") - Date.parse(a.published || ""));
+  if (!candidates.length || !botConfigured() || !groupChatId()) {
+    return { jobs, removed: 0, checked: 0, cursor };
+  }
+
+  const start = cursor % candidates.length;
+  const batch: Job[] = [];
+  const limit = Math.min(MAX_EXISTENCE_PROBES, Math.max(0, Math.floor(remainingMs / 400)));
+  for (let i = 0; i < candidates.length && batch.length < limit; i++) {
+    batch.push(candidates[(start + i) % candidates.length]);
+  }
+  if (!batch.length) return { jobs, removed: 0, checked: 0, cursor };
+
+  const gone = new Set<string>();
+  for (const job of batch) {
+    const mid = jobMessageId(job.id);
+    if (mid == null) continue;
+    try {
+      const exists = await submissionExists(mid);
+      if (!exists) gone.add(job.id);
+    } catch {
+      /* a probe failure must never remove a listing */
+    }
+  }
+
+  return {
+    jobs: gone.size ? jobs.filter((j) => !gone.has(j.id)) : jobs,
+    removed: gone.size,
+    checked: batch.length,
+    cursor: (start + batch.length) % candidates.length,
+  };
+}
+
 export async function runHostedAggregation(options: {
   origin?: string;
   dryRun?: boolean;
@@ -147,6 +221,9 @@ export async function runHostedAggregation(options: {
     collected: 0,
     duplicate: 0,
     expired: 0,
+    refreshed: 0,
+    probed: 0,
+    removedDeleted: 0,
     stored: 0,
     published: 0,
     cursor: 0,
@@ -162,13 +239,14 @@ export async function runHostedAggregation(options: {
 
   try {
     const state = await readState();
-    const existing = [...(await readHostedJobs(5000)), ...getJobs()];
-    const existingIds = new Set(existing.map((j) => j.id));
     const hosted = await readHostedJobs(5000);
+    const snapshot = getJobs();
+    const existingIds = new Set([...hosted, ...snapshot].map((j) => j.id));
 
     const sources = enabledSources("jobs").filter((s) => ADAPTERS[s.kind]);
     const startIndex = sources.length ? state.cursor % sources.length : 0;
     const fetched: Job[] = [];
+    const windows = new Map<string, { name: string; win: MessageWindow }>();
 
     for (let step = 0; step < sources.length; step++) {
       if (Date.now() - startedAt > budgetMs) {
@@ -216,22 +294,53 @@ export async function runHostedAggregation(options: {
 
       delete state.failures[src.id];
       result.sources.ok++;
-      for (const raw of res.jobs || []) {
-        fetched.push(normalizeJob(raw, src));
-      }
+      if (res.window && res.window.ids.length) windows.set(src.id, { name: src.name, win: res.window });
+      for (const raw of res.jobs || []) fetched.push(normalizeJob(raw, src));
       if (fetched.length > 1200) break; // a runaway source must not fill memory
     }
 
     result.collected = fetched.length;
     result.cursor = sources.length ? (startIndex + result.sources.attempted) % sources.length : 0;
 
-    // Existing hosted entries first: a stored submission or an earlier copy of
-    // the same vacancy keeps priority, and every listing is normalized the same
-    // way, so the dedupe key matches across runs.
-    const merged = dedupJobs([...hosted, ...fetched]);
+    // An edited post comes back with the same id and new text: take the fresh
+    // copy so the site reflects the edit instead of the original wording.
+    const fetchedById = new Map(fetched.map((j) => [j.id, j]));
+    const hostedIds = new Set(hosted.map((j) => j.id));
+    const refreshed = hosted.map((job) => {
+      const fresh = fetchedById.get(job.id);
+      if (!fresh) return job;
+      const changed =
+        fresh.title !== job.title ||
+        fresh.description !== job.description ||
+        fresh.deadline !== job.deadline ||
+        fresh.location !== job.location ||
+        fresh.organization !== job.organization ||
+        fresh.salary !== job.salary;
+      if (!changed) return job;
+      result.refreshed++;
+      return fresh;
+    });
+
+    let merged = dedupJobs([...refreshed, ...fetched.filter((j) => !hostedIds.has(j.id))]);
+
+    // Deleted channel posts: absent from the window that was just fetched.
+    const pruned = pruneDeletedByWindow(merged, windows);
+    merged = pruned.jobs;
+    result.removedDeleted += pruned.removed;
+
+    // Deleted group posts: Telegram has no delete event, so ask the API.
+    const probeBudget = budgetMs - (Date.now() - startedAt) - 1200;
+    if (probeBudget > 500) {
+      const probe = await probeDeletedGroupJobs(merged, state.probeCursor, probeBudget);
+      merged = probe.jobs;
+      result.probed = probe.checked;
+      result.removedDeleted += probe.removed;
+      state.probeCursor = probe.cursor;
+    }
+
     const live = activeJobs(merged);
-    result.duplicate = fetched.length - merged.filter((j) => !existingIds.has(j.id)).length;
     result.expired = merged.length - live.length;
+    result.duplicate = fetched.length - fetched.filter((j) => !existingIds.has(j.id)).length;
 
     if (!dryRun) {
       result.stored = await writeHostedJobs(live);
@@ -242,11 +351,14 @@ export async function runHostedAggregation(options: {
     // Publish only jobs the group has never seen, and only after they are stored.
     const published = new Set(state.published);
     const candidates = merged
-      .filter((j) => !existingIds.has(j.id) && !published.has(j.id))
+      .filter((j) => !existingIds.has(j.id) && !published.has(j.id) && !isGroupJob(j))
       .slice(0, MAX_PUBLISH_PER_RUN);
 
     const chat = groupChatId();
-    if (candidates.length && !dryRun) {
+    // CRON_NO_PUBLISH=1 keeps the pipeline working while nothing is posted to
+    // the group — useful when testing the feed, or pausing outbound messages.
+    const publishingDisabled = process.env.CRON_NO_PUBLISH === "1";
+    if (candidates.length && !dryRun && !publishingDisabled) {
       if (!botConfigured() || !chat) {
         result.publishError = !botConfigured() ? "TELEGRAM_BOT_TOKEN not set" : "TELEGRAM_GROUP_CHAT_ID not set";
       } else {
@@ -264,7 +376,9 @@ export async function runHostedAggregation(options: {
         }
       }
     } else if (candidates.length) {
-      result.published = candidates.length; // dry run: report, send nothing
+      // Dry run or publishing disabled: report what would go out, send nothing.
+      result.published = candidates.length;
+      if (publishingDisabled) result.publishError = "publishing disabled (CRON_NO_PUBLISH=1)";
     }
 
     state.cursor = result.cursor;
@@ -282,8 +396,9 @@ export async function runHostedAggregation(options: {
 
     result.durationMs = Date.now() - startedAt;
     console.log(
-      `[cron] run ${runId} ${result.dryRun ? "(dry) " : ""}sources=${result.sources.ok}/${result.sources.attempted} ` +
-        `new=${result.collected} stored=${result.stored} published=${result.published} ${result.durationMs}ms`,
+      `[cron] run ${runId}${result.dryRun ? " (dry)" : ""} sources=${result.sources.ok}/${result.sources.attempted} ` +
+        `new=${result.collected} refreshed=${result.refreshed} deleted=${result.removedDeleted} ` +
+        `stored=${result.stored} published=${result.published} ${result.durationMs}ms`,
     );
     return result;
   } catch (err: any) {

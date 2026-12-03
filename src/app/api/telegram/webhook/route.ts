@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { appendPosts, postFromMessage, type BotPost } from "@/lib/telegram/inbox";
+import { appendPosts, upsertPosts, postFromMessage, type BotPost } from "@/lib/telegram/inbox";
 import { handlePrivateMessage } from "@/lib/telegram/commands";
 import { botConfigured, botEnvPresence, tgApi } from "@/lib/telegram/api";
 import { subscriberCount } from "@/lib/telegram/subscribers";
 import { rememberGroupChat } from "@/lib/telegram/group";
-import { appendHostedJobs, storageKind } from "@/lib/hosted-store";
+import { upsertHostedJobs, removeHostedJobs, storageKind } from "@/lib/hosted-store";
 import { parseJob } from "@/lib/aggregator/adapters/telegramweb";
 import type { SourceConfig } from "@/lib/aggregator/types";
 import type { Job } from "@/data/jobs";
@@ -58,6 +58,19 @@ function hostedJobFromPost(post: BotPost): Job | null {
   };
 }
 
+/** Stores a post as a listing, replaces it when it was edited, and removes it
+ * when an edit emptied the post of usable content. */
+async function syncHostedPost(post: BotPost): Promise<"stored" | "removed" | "ignored"> {
+  const job = hostedJobFromPost(post);
+  const id = `tg-hosted-${post.chat}-${post.messageId}`;
+  if (!job) {
+    const removed = await removeHostedJobs([id]);
+    return removed ? "removed" : "ignored";
+  }
+  await upsertHostedJobs([job]);
+  return "stored";
+}
+
 /** Telegram sends the secret set at setWebhook time; without one, accept. */
 function authorized(req: Request): boolean {
   const secret = (process.env.TELEGRAM_WEBHOOK_SECRET || "").trim();
@@ -92,29 +105,35 @@ export async function POST(req: Request) {
     const channelPost = update.channel_post || update.edited_channel_post;
     if (channelPost) {
       const post = postFromMessage(channelPost);
-      if (post && (post.text || post.photo)) appendPosts([post]);
-      if (post) {
-        const job = hostedJobFromPost(post);
-        if (job) await appendHostedJobs([job]);
+      if (post && (post.text || post.photo)) {
+        if (update.edited_channel_post) upsertPosts([post]);
+        else appendPosts([post]);
       }
-      return NextResponse.json({ ok: true, stored: Boolean(post) });
+      const outcome = post && (post.text || post.photo) ? await syncHostedPost(post) : "ignored";
+      return NextResponse.json({ ok: true, stored: Boolean(post), outcome });
     }
 
     // Posts in the private EthioSeraHub group: buffer them for the aggregator
     // and remember the group id so /submit can post there.
-    const message = update.message;
-    if (message && (message.chat?.type === "group" || message.chat?.type === "supergroup")) {
-      const post = postFromMessage(message);
+    // Group posts — and their edits, which arrive as `edited_message`.
+    const groupMessage =
+      (update.message?.chat?.type === "group" || update.message?.chat?.type === "supergroup" ? update.message : null) ||
+      (update.edited_message?.chat?.type === "group" || update.edited_message?.chat?.type === "supergroup"
+        ? update.edited_message
+        : null);
+    if (groupMessage) {
+      const post = postFromMessage(groupMessage);
       if (post && (post.text || post.photo)) {
-        appendPosts([post]);
+        if (update.edited_message) upsertPosts([post]);
+        else appendPosts([post]);
         rememberGroupChat(post.chat, post.chatTitle);
-        const job = hostedJobFromPost(post);
-        if (job) await appendHostedJobs([job]);
       }
-      return NextResponse.json({ ok: true, stored: Boolean(post) });
+      const outcome = post && (post.text || post.photo) ? await syncHostedPost(post) : "ignored";
+      return NextResponse.json({ ok: true, stored: Boolean(post), outcome });
     }
 
     // Private chats: /start, /jobs, /news, /stop, /help.
+    const message = update.message;
     if (message && (message.chat?.type === "private" || message.chat?.type === undefined)) {
       await handlePrivateMessage(message, origin);
       return NextResponse.json({ ok: true });

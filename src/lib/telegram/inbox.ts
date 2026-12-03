@@ -93,6 +93,21 @@ export function appendPosts(posts: BotPost[]) {
   writeJson(INBOX_FILE, merged.slice(-MAX_POSTS));
 }
 
+/** Replaces a mirrored post with its edited version (Telegram sends an edited
+ * update instead of a new one, so appendPosts would keep the stale text). */
+export function upsertPosts(posts: BotPost[]) {
+  const incoming = posts.filter((p) => p && p.messageId && (p.text || p.photo));
+  if (!incoming.length) return;
+  const merged = [...readInbox()];
+  for (const post of incoming) {
+    const at = merged.findIndex((p) => p.chat === post.chat && p.messageId === post.messageId);
+    if (at >= 0) merged[at] = post;
+    else merged.push(post);
+  }
+  merged.sort((a, b) => a.date - b.date);
+  writeJson(INBOX_FILE, merged.slice(-MAX_POSTS));
+}
+
 /** Drop mirrored posts for messages deleted in Telegram, so the aggregator
  * does not re-ingest them on the next run. */
 export function removePosts(chat: string, messageIds: number[]): void {

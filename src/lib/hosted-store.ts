@@ -151,19 +151,58 @@ export async function writeHostedJobs(jobs: Job[]): Promise<number> {
   return trimmed.length;
 }
 
-export async function appendHostedJobs(jobs: Job[]): Promise<void> {
-  if (!jobs.length) return;
+/** Fails instead of returning an empty list: a mutation must never be built on
+ * a failed read, or it would overwrite the whole stored feed with nothing. */
+async function readJobsStrict(): Promise<Job[]> {
+  const store = hostedKv();
+  const current = await store.get<Job[]>(JOBS_KEY, WRITE_TIMEOUT_MS);
+  const data = Array.isArray(current) ? current : await store.get<Job[]>(LEGACY_JOBS_KEY, WRITE_TIMEOUT_MS);
+  return Array.isArray(data) ? data : [];
+}
+
+async function mutateJobs(work: (jobs: Job[]) => { jobs: Job[]; added?: number; removed?: number }): Promise<number> {
   try {
-    const existing = await readHostedJobs(WRITE_TIMEOUT_MS);
-    const ids = new Set(existing.map((j) => j.id));
-    const fresh = jobs.filter((job) => job && job.id && !ids.has(job.id));
-    if (!fresh.length) return;
-    await writeHostedJobs([...fresh, ...existing]);
-    console.log(`[hosted] stored ${fresh.length} job(s), ${existing.length + fresh.length} total`);
+    const existing = await readJobsStrict();
+    const next = work(existing);
+    if (next.added === 0 && next.removed === 0) return 0;
+    await writeHostedJobs(next.jobs);
+    return next.added ?? next.removed ?? 0;
   } catch (err) {
     if (hostedKv().kind === "blobs") coolDown((err as Error).message);
     else console.warn(`[hosted] write failed: ${(err as Error).message}`);
+    return 0;
   }
+}
+
+export async function appendHostedJobs(jobs: Job[]): Promise<number> {
+  if (!jobs.length) return 0;
+  const added = await mutateJobs((existing) => {
+    const ids = new Set(existing.map((j) => j.id));
+    const fresh = jobs.filter((job) => job && job.id && !ids.has(job.id));
+    return { jobs: [...fresh, ...existing], added: fresh.length };
+  });
+  if (added) console.log(`[hosted] stored ${added} job(s)`);
+  return added;
+}
+
+/** Inserts or replaces jobs by id — an edited Telegram post updates its listing. */
+export async function upsertHostedJobs(jobs: Job[]): Promise<number> {
+  if (!jobs.length) return 0;
+  return mutateJobs((existing) => {
+    const incoming = new Map(jobs.filter((j) => j && j.id).map((j) => [j.id, j]));
+    const rest = existing.filter((j) => !incoming.has(j.id));
+    return { jobs: [...incoming.values(), ...rest], added: incoming.size };
+  });
+}
+
+/** Removes jobs whose Telegram message was deleted or emptied. */
+export async function removeHostedJobs(ids: string[]): Promise<number> {
+  if (!ids.length) return 0;
+  const wanted = new Set(ids);
+  return mutateJobs((existing) => {
+    const kept = existing.filter((j) => !wanted.has(j.id));
+    return { jobs: kept, removed: existing.length - kept.length };
+  });
 }
 
 export type LockHolder = { runId: string; expiresAt: number };
