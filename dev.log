@@ -3,30 +3,11 @@ $ next dev --webpack -p "11002"
 - Local:         http://localhost:11002
 - Network:       http://169.254.188.5:11002
 - Environments: .env.local
-✓ Ready in 619ms
-✓ Running next.config.ts took 38ms
+✓ Ready in 709ms
+✓ Running next.config.ts took 39ms
 [telegram] polling for bot updates every 20s
 
-○ Compiling /alerts/page ...
- GET /alerts 200 in 1389ms (next.js: 331ms, application-code: 1058ms)
- GET /sources 200 in 1396ms (next.js: 331ms, application-code: 1066ms)
- GET / 200 in 1397ms (next.js: 331ms, application-code: 1066ms)
- GET /api/alerts/preferences 200 in 349ms (next.js: 194ms, application-code: 155ms)
- GET /api/alerts/preferences 200 in 350ms (next.js: 194ms, application-code: 156ms)
- GET /api/articles 200 in 387ms (next.js: 194ms, application-code: 193ms)
- GET /api/articles 200 in 20ms (next.js: 1.6ms, application-code: 18ms)
- GET /api/jobs 200 in 399ms (next.js: 194ms, application-code: 204ms)
- GET /api/jobs 200 in 53ms (next.js: 2ms, application-code: 50ms)
- GET /api/telegram/webhook 200 in 643ms (next.js: 194ms, application-code: 449ms)
- GET /api/telegram/webhook 200 in 1218ms (next.js: 194ms, application-code: 1024ms)
- GET /jobs 200 in 1165ms (next.js: 129ms, application-code: 1036ms)
- POST /api/alerts/test 200 in 687ms (next.js: 60ms, application-code: 627ms)
- GET / 200 in 271ms (next.js: 120ms, application-code: 151ms)
- GET /sources 200 in 81ms (next.js: 7ms, application-code: 73ms)
- GET / 200 in 300ms (next.js: 121ms, application-code: 179ms)
- GET / 200 in 64ms (next.js: 2.0ms, application-code: 62ms)
- GET /sources 200 in 258ms (next.js: 83ms, application-code: 176ms)
- GET / 200 in 134ms (next.js: 12ms, application-code: 122ms)
- GET / 200 in 56ms (next.js: 3ms, application-code: 53ms)
- GET / 200 in 540ms (next.js: 2ms, application-code: 538ms)
- GET / 200 in 93ms (next.js: 3ms, application-code: 91ms)
+ GET / 200 in 1444ms (next.js: 350ms, application-code: 1095ms)
+ GET /sources 200 in 1448ms (next.js: 350ms, application-code: 1098ms)
+ GET / 200 in 216ms (next.js: 5ms, application-code: 211ms)
+ GET / 200 in 106ms (next.js: 3ms, application-code: 103ms)

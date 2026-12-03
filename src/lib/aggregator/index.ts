@@ -43,16 +43,33 @@ export type AggregationResult = {
   errors: { source: string; error: string }[];
 };
 
-let running: Promise<AggregationResult> | null = null;
+const running = new Map<string, Promise<AggregationResult>>();
 
 export function runAggregation(pillar?: "jobs" | "news", origin?: string): Promise<AggregationResult> {
-  // The poller, the admin page and page requests can all trigger a run. Only
-  // one may read/modify the store at a time, or one run overwrites another.
-  if (running) return running;
-  running = runAggregationOnce(pillar, origin).finally(() => {
-    running = null;
+  // Jobs and news write different files, so they may run at the same time.
+  // A shared lock used to make the 10-minute news tick return the 60-second
+  // jobs run and never fetch news at all.
+  const key = pillar || "all";
+
+  if (key === "all") {
+    const pending = [...running.values()];
+    if (pending.length) {
+      return Promise.all(pending).then(() => runAggregation(undefined, origin));
+    }
+  } else {
+    // A full run already covers both pillars.
+    const all = running.get("all");
+    if (all) return all;
+  }
+
+  const current = running.get(key);
+  if (current) return current;
+
+  const promise = runAggregationOnce(pillar, origin).finally(() => {
+    running.delete(key);
   });
-  return running;
+  running.set(key, promise);
+  return promise;
 }
 
 async function runAggregationOnce(pillar?: "jobs" | "news", origin?: string): Promise<AggregationResult> {

@@ -10,7 +10,7 @@ export {};
 
 const POLL_INTERVAL_MS = 20000;
 const AGGREGATE_JOBS_MS = 60 * 1000;
-const AGGREGATE_NEWS_MS = 10 * 60 * 1000;
+const AGGREGATE_NEWS_MS = 60 * 1000;
 
 if (process.env.NEXT_PHASE !== "phase-production-build") {
   void start();

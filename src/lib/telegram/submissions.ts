@@ -86,7 +86,10 @@ export async function submitJob(raw: SubmissionInput): Promise<{ messageId: numb
     throw new SubmissionError("Apply link must start with http:// or https://", 400);
   }
   if (!botConfigured()) {
-    throw new SubmissionError("The Telegram bot is not configured on this server.", 503);
+    throw new SubmissionError(
+      "The Telegram bot is not configured on this server: TELEGRAM_BOT_TOKEN is missing from the host's environment variables.",
+      503,
+    );
   }
   const chatId = groupChatId();
   if (!chatId) {
