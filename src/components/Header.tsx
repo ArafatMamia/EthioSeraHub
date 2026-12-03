@@ -4,21 +4,25 @@ import { usePathname } from "next/navigation";
 import { Briefcase, Newspaper, Bookmark, Search, Menu, X } from "lucide-react";
 import { useState } from "react";
 import PostJobModal from "./PostJobModal";
-
-const nav: { href: string; label: string; modal?: boolean }[] = [
-  { href: "/", label: "Home" },
-  { href: "/jobs", label: "Jobs" },
-  { href: "/submit", label: "Post a Job", modal: true },
-  { href: "/news", label: "News" },
-  { href: "/sources", label: "Sources" },
-  { href: "/alerts", label: "Alerts" },
-  { href: "/saved", label: "Saved" },
-];
+import LanguageSwitcher from "./LanguageSwitcher";
+import ThemeToggle from "./ThemeToggle";
+import { useI18n } from "./LanguageProvider";
 
 export default function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [postOpen, setPostOpen] = useState(false);
+  const { t } = useI18n();
+
+  const nav: { href: string; label: string; modal?: boolean }[] = [
+    { href: "/", label: t.nav.home },
+    { href: "/jobs", label: t.nav.jobs },
+    { href: "/submit", label: t.nav.postJob, modal: true },
+    { href: "/news", label: t.nav.news },
+    { href: "/sources", label: t.nav.sources },
+    { href: "/alerts", label: t.nav.alerts },
+    { href: "/saved", label: t.nav.saved },
+  ];
   return (
     <header className="sticky top-0 z-40 border-b" style={{ borderColor: "var(--border)", background: "var(--bg-elev)" }}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -60,6 +64,8 @@ export default function Header() {
             })}
           </nav>
           <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <LanguageSwitcher />
             <Link href="/search" className="p-2 rounded-lg hover:opacity-80" aria-label="Search">
               <Search size={20} />
             </Link>

@@ -3,6 +3,10 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import SWRegister from "@/components/SWRegister";
+import LanguageProvider from "@/components/LanguageProvider";
+import LanguageScript from "@/components/LanguageScript";
+import ThemeProvider from "@/components/ThemeProvider";
+import ThemeScript from "@/components/ThemeScript";
 
 export const metadata: Metadata = {
   title: "EthioSeraHub — Opportunities. News. Everything that matters.",
@@ -18,8 +22,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <LanguageScript />
+        <ThemeScript />
         <link rel="manifest" href="/manifest.json" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -29,10 +35,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       {/* suppressHydrationWarning: browser extensions (e.g. cz-shortcut-listen) inject body attributes before React hydrates. */}
       <body className="min-h-screen flex flex-col" suppressHydrationWarning>
-        <Header />
-        <SWRegister />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <ThemeProvider>
+          <LanguageProvider>
+            <Header />
+            <SWRegister />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
