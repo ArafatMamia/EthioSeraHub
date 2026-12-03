@@ -59,12 +59,9 @@ export default function ThemeProvider({ children }: { children: React.ReactNode 
       setTheme("dark");
       return;
     }
-    if (stored === "light") {
+    if (stored === "light" || !stored) {
       setThemeState("light");
       return;
-    }
-    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      setTheme("dark");
     }
   }, [setTheme]);
 
