@@ -1,10 +1,12 @@
 import { Bookmark, Briefcase, Newspaper } from "lucide-react";
 import JobCard from "@/components/JobCard";
 import NewsCard from "@/components/NewsCard";
-import { getJobs, getArticles } from "@/lib/store";
+import { getAllJobs, getArticles } from "@/lib/store";
 
-export default function SavedPage() {
-  const jobs = getJobs();
+export const dynamic = "force-dynamic";
+
+export default async function SavedPage() {
+  const jobs = await getAllJobs();
   const articles = getArticles();
   const savedJobs = jobs.slice(0, 2);
   const savedNews = articles.slice(0, 2);

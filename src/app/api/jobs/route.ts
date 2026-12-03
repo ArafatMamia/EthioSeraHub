@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getJobs } from "@/lib/store";
+import { getAllJobs } from "@/lib/store";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -8,7 +8,7 @@ export async function GET(req: Request) {
   const region = searchParams.get("region") || "";
   const type = searchParams.get("type") || "";
   const arrangement = searchParams.get("arrangement") || "";
-  let jobs = getJobs();
+  let jobs = await getAllJobs();
   if (q) {
     const lq = q.toLowerCase();
     jobs = jobs.filter((j) => `${j.title} ${j.organization} ${j.skills.join(" ")} ${j.location}`.toLowerCase().includes(lq));

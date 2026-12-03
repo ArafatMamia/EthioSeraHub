@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PostJobTrigger from "./PostJobTrigger";
 
 export default function Footer() {
   return (
@@ -19,7 +20,7 @@ export default function Footer() {
             <li><Link href="/sources" className="hover:text-primary transition-colors">Sources</Link></li>
             <li><Link href="/about" className="hover:text-primary transition-colors">About</Link></li>
             <li><Link href="/contact" className="hover:text-primary transition-colors">Contact</Link></li>
-            <li><Link href="/submit" className="hover:text-primary transition-colors">Post a Job</Link></li>
+            <li><PostJobTrigger className="hover:text-primary transition-colors">Post a Job</PostJobTrigger></li>
           </ul>
         </div>
         <div>

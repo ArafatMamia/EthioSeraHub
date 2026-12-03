@@ -2,6 +2,7 @@ import { tgApi, botConfigured } from "./api";
 import { appendPosts } from "./inbox";
 import { groupChatId } from "./group";
 import { getJobs, saveJobs, sanitizeText } from "@/lib/store";
+import { appendHostedJobs } from "@/lib/hosted-store";
 import { normalizeDescription, detectLanguage } from "@/lib/text";
 import type { Job } from "@/data/jobs";
 
@@ -151,6 +152,10 @@ export async function submitJob(raw: SubmissionInput): Promise<{ messageId: numb
   } catch {
     /* read-only host: the aggregator still picks the post up from the inbox */
   }
+
+  // Hosted (Netlify) has no writable disk: keep the listing in Blobs so the
+  // submission shows on the site without waiting for a redeploy.
+  await appendHostedJobs([job]);
 
   return { messageId, chatId };
 }

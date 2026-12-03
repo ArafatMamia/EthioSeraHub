@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { botConfigured, sendMessage } from "@/lib/telegram/api";
 import { listActive } from "@/lib/telegram/subscribers";
-import { getJobs } from "@/lib/store";
+import { getAllJobs } from "@/lib/store";
 import { countdownLabel, jobEmployer } from "@/data/jobs";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +19,7 @@ export async function POST() {
     return NextResponse.json({ ok: false, reason: "no-subscribers", sent: 0 });
   }
 
-  const job = getJobs()[0];
+  const job = (await getAllJobs())[0];
   const lines = [
     "🧪 <b>Test notification</b>",
     "You are connected to the EthioSeraHub bot. New postings will arrive like this:",

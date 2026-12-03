@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getJobs, getArticles } from "@/lib/store";
+import { getAllJobs, getArticles } from "@/lib/store";
 import { jobEmployer, jobSourceLabel, jobSummary, type Job } from "@/data/jobs";
 
 /** Newest listing that reads well in the small bot mockup: a named employer,
@@ -26,8 +26,10 @@ function shortLocation(location: string): string {
 }
 import { SOURCES } from "@/lib/sources";
 
-export default function Home() {
-  const jobs = getJobs();
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const jobs = await getAllJobs();
   const articles = getArticles();
   const enabledSources = SOURCES.filter((s) => s.enabled);
   const channels = enabledSources.length;
@@ -70,9 +72,32 @@ export default function Home() {
               </h1>
               <div className="mt-space-xs font-headline-sm text-headline-sm text-secondary font-semibold">የሥራና የዜና መረጃዎች በአንድ ቦታ</div>
               <p className="mt-space-md font-body-lg text-body-lg text-on-surface-variant max-w-3xl">
-                Never miss an opportunity or market shift. We aggregate, verify, and deliver vacancies from top Ethiopian enterprises, UN agencies, and leading Telegram broadcast channels into one zero-scam platform. Posting a job is{" "}
-                <span className="font-semibold text-secondary">100% free</span> — no fees, ever.
+                Never miss an opportunity or market shift. We aggregate, verify, and deliver vacancies from top Ethiopian enterprises, UN agencies, and leading Telegram broadcast channels into one zero-scam platform.
               </p>
+              <div className="mt-space-md max-w-3xl relative">
+                <div className="relative overflow-hidden rounded-[28px] border-2 border-dashed border-secondary/50 bg-gradient-to-br from-secondary-fixed via-secondary-fixed/60 to-surface-container-lowest px-space-md py-space-md sm:px-space-lg sm:py-space-md shadow-md">
+                  <span className="absolute -top-16 -right-10 h-40 w-40 rounded-full bg-surface-container-lowest/50 blur-2xl pointer-events-none" />
+                  <div className="relative flex flex-wrap items-center justify-between gap-space-sm">
+                    <div className="min-w-0">
+                      <span className="inline-flex items-center gap-1 font-label-sm text-[10px] uppercase tracking-[0.22em] font-bold text-secondary">
+                        <span className="material-symbols-outlined text-[14px]">campaign</span>
+                        For employers · always
+                      </span>
+                      <p className="mt-1.5 font-headline-xl text-[32px] sm:text-[46px] leading-[0.95] font-extrabold tracking-tight text-on-surface">
+                        Posting a job is{" "}
+                        <span className="text-secondary">100% FREE</span>
+                      </p>
+                      <p className="mt-1.5 font-body-md text-[13px] sm:text-body-md text-on-surface-variant">
+                        No posting fee. No credit card. No catch — the price never changes.
+                      </p>
+                    </div>
+                    <div className="shrink-0 -rotate-6 rounded-2xl border-4 border-secondary/70 px-3 py-1.5 sm:px-4 sm:py-2 text-center shadow-sm bg-surface-container-lowest/40">
+                      <span className="block font-headline-md text-[20px] sm:text-[24px] font-extrabold leading-none text-secondary">FREE</span>
+                      <span className="block font-label-sm text-[9px] uppercase tracking-[0.18em] text-secondary/80">forever</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
               <div className="flex flex-wrap items-center gap-space-sm mt-space-lg">
                 <Link href="/jobs" className="inline-flex items-center gap-space-xs px-6 py-3 rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-all shadow-md hover:shadow-lg">
                   <span className="material-symbols-outlined text-[20px]">work</span>

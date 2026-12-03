@@ -1,12 +1,62 @@
 import { NextResponse } from "next/server";
-import { appendPosts, postFromMessage } from "@/lib/telegram/inbox";
+import { appendPosts, postFromMessage, type BotPost } from "@/lib/telegram/inbox";
 import { handlePrivateMessage } from "@/lib/telegram/commands";
 import { botConfigured, botEnvPresence, tgApi } from "@/lib/telegram/api";
 import { subscriberCount } from "@/lib/telegram/subscribers";
 import { rememberGroupChat } from "@/lib/telegram/group";
+import { appendHostedJobs, hostedStorage } from "@/lib/hosted-store";
+import { parseJob } from "@/lib/aggregator/adapters/telegramweb";
+import type { SourceConfig } from "@/lib/aggregator/types";
+import type { Job } from "@/data/jobs";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
+
+const HOSTED_SOURCE: SourceConfig = {
+  id: "tg-hosted",
+  kind: "telegram-group",
+  name: "EthioSeraHub Telegram",
+  pillar: "jobs",
+  enabled: true,
+  verified: true,
+};
+
+/**
+ * A Telegram post as a listing. On Netlify there is no aggregation loop and no
+ * writable disk, so the webhook both parses the post and stores it in Blobs;
+ * the site then reads it through getAllJobs().
+ */
+function hostedJobFromPost(post: BotPost): Job | null {
+  if (!post.text || post.text.trim().length < 20) return null;
+  const now = new Date().toISOString();
+  const raw = parseJob(post.text, HOSTED_SOURCE, 0, now, String(post.messageId), post.chat);
+  const privateChat = /^-?\d+$/.test(post.chat);
+  const link = raw.applicationLink || "";
+  return {
+    id: `tg-hosted-${post.chat}-${post.messageId}`,
+    title: raw.title || post.text.slice(0, 80),
+    organization: raw.organization || "",
+    description: raw.description,
+    category: raw.category || "Information Technology",
+    location: raw.location || "",
+    region: raw.region || "",
+    employmentType: raw.employmentType || "Full-time",
+    experience: raw.experience || "",
+    education: raw.education || "",
+    salary: raw.salary,
+    deadline: raw.deadline || "",
+    published: new Date(post.date * 1000).toISOString().slice(0, 10),
+    language: raw.language || "English",
+    arrangement: raw.arrangement || "On-site",
+    skills: raw.skills || [],
+    responsibilities: raw.responsibilities || [],
+    requirements: raw.requirements || [],
+    // A private group's t.me link is unreachable for visitors.
+    applicationLink: privateChat && link.includes(`t.me/${post.chat}/`) ? "" : link,
+    source: HOSTED_SOURCE.name,
+    verified: true,
+  };
+}
 
 /** Telegram sends the secret set at setWebhook time; without one, accept. */
 function authorized(req: Request): boolean {
@@ -43,6 +93,10 @@ export async function POST(req: Request) {
     if (channelPost) {
       const post = postFromMessage(channelPost);
       if (post && (post.text || post.photo)) appendPosts([post]);
+      if (post && hostedStorage()) {
+        const job = hostedJobFromPost(post);
+        if (job) await appendHostedJobs([job]);
+      }
       return NextResponse.json({ ok: true, stored: Boolean(post) });
     }
 
@@ -54,6 +108,10 @@ export async function POST(req: Request) {
       if (post && (post.text || post.photo)) {
         appendPosts([post]);
         rememberGroupChat(post.chat, post.chatTitle);
+        if (hostedStorage()) {
+          const job = hostedJobFromPost(post);
+          if (job) await appendHostedJobs([job]);
+        }
       }
       return NextResponse.json({ ok: true, stored: Boolean(post) });
     }

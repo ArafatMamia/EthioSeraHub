@@ -3,8 +3,69 @@ $ next dev --webpack -p "11002"
 - Local:         http://localhost:11002
 - Network:       http://169.254.188.5:11002
 - Environments: .env.local
-✓ Ready in 1000ms
-✓ Running next.config.ts took 67ms
+✓ Ready in 778ms
+✓ Running next.config.ts took 39ms
 [telegram] polling for bot updates every 20s
 
-○ Compiling /page ...
+ GET /jobs 200 in 1422ms (next.js: 2ms, application-code: 1419ms)
+ GET /sources 200 in 2.3s (next.js: 305ms, application-code: 1975ms)
+ GET /jobs 200 in 2.3s (next.js: 304ms, application-code: 2.0s)
+ GET /jobs 200 in 716ms (next.js: 2ms, application-code: 714ms)
+[telegram] getUpdates status=200 ok=true ms=313
+[telegram] getUpdates status=200 ok=true ms=311
+ GET /news/tg-news-fana-tw-113540 200 in 1517ms (next.js: 1095ms, application-code: 422ms)
+ GET /sources 200 in 1192ms (next.js: 26ms, application-code: 1166ms)
+ GET /jobs 200 in 1076ms (next.js: 133ms, application-code: 943ms)
+ GET /jobs 200 in 216ms (next.js: 25ms, application-code: 191ms)
+⚠ Fast Refresh had to perform a full reload. Read more: https://nextjs.org/docs/messages/fast-refresh-reload
+ GET / 200 in 1166ms (next.js: 127ms, application-code: 1039ms)
+[telegram] getUpdates status=200 ok=true ms=295
+ GET /sources 200 in 832ms (next.js: 15ms, application-code: 817ms)
+ GET /jobs 200 in 766ms (next.js: 26ms, application-code: 741ms)
+ GET /jobs/tg-jobs-freelance-tw-108329 200 in 1085ms (next.js: 971ms, application-code: 113ms)
+ GET / 200 in 182ms (next.js: 23ms, application-code: 159ms)
+[telegram] getUpdates status=200 ok=true ms=286
+ GET /jobs 200 in 924ms (next.js: 27ms, application-code: 897ms)
+ GET /sources 200 in 254ms (next.js: 14ms, application-code: 241ms)
+ GET / 200 in 150ms (next.js: 2ms, application-code: 148ms)
+[telegram] getUpdates status=200 ok=true ms=410
+ GET /sources 200 in 325ms (next.js: 39ms, application-code: 286ms)
+ GET /sources 200 in 188ms (next.js: 46ms, application-code: 143ms)
+ GET / 200 in 889ms (next.js: 65ms, application-code: 824ms)
+ GET / 200 in 282ms (next.js: 4ms, application-code: 279ms)
+ GET /jobs 200 in 664ms (next.js: 51ms, application-code: 613ms)
+ GET /jobs 200 in 237ms (next.js: 6ms, application-code: 231ms)
+ GET /jobs 200 in 793ms (next.js: 1.6ms, application-code: 791ms)
+ GET / 200 in 248ms (next.js: 2.0ms, application-code: 246ms)
+ GET /sources 200 in 116ms (next.js: 1.9ms, application-code: 114ms)
+[telegram] getUpdates status=200 ok=true ms=293
+ GET /sources 200 in 460ms (next.js: 88ms, application-code: 372ms)
+ GET / 200 in 224ms (next.js: 25ms, application-code: 199ms)
+ GET /jobs 200 in 582ms (next.js: 95ms, application-code: 487ms)
+ GET /jobs 200 in 873ms (next.js: 2ms, application-code: 871ms)
+ GET /sources 200 in 222ms (next.js: 3ms, application-code: 219ms)
+ GET / 200 in 138ms (next.js: 3ms, application-code: 135ms)
+[telegram] getUpdates status=200 ok=true ms=316
+ GET /sources 200 in 484ms (next.js: 100ms, application-code: 384ms)
+ GET / 200 in 439ms (next.js: 122ms, application-code: 318ms)
+ GET /jobs 200 in 445ms (next.js: 244ms, application-code: 201ms)
+ GET /jobs 200 in 729ms (next.js: 2ms, application-code: 727ms)
+ GET /sources 200 in 231ms (next.js: 3ms, application-code: 228ms)
+ GET / 200 in 134ms (next.js: 2ms, application-code: 132ms)
+[telegram] getUpdates status=200 ok=true ms=288
+[telegram] getUpdates status=200 ok=true ms=406
+[telegram] getUpdates status=200 ok=true ms=395
+ GET /sources 200 in 510ms (next.js: 101ms, application-code: 409ms)
+ GET / 200 in 251ms (next.js: 35ms, application-code: 216ms)
+ GET /jobs 200 in 764ms (next.js: 241ms, application-code: 523ms)
+ GET / 200 in 1066ms (next.js: 3ms, application-code: 1063ms)
+ GET /sources 200 in 237ms (next.js: 5ms, application-code: 232ms)
+ GET / 200 in 135ms (next.js: 2.0ms, application-code: 133ms)
+[telegram] getUpdates status=200 ok=true ms=298
+ GET / 200 in 278ms (next.js: 3ms, application-code: 275ms)
+[telegram] getUpdates status=200 ok=true ms=300
+[telegram] getUpdates status=200 ok=true ms=307
+ GET / 200 in 243ms (next.js: 3ms, application-code: 240ms)
+ GET /jobs 200 in 791ms (next.js: 5ms, application-code: 786ms)
+[telegram] getUpdates status=200 ok=true ms=309
+[telegram] getUpdates status=200 ok=true ms=319

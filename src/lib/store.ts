@@ -6,6 +6,7 @@ import { condenseHeadline, presentSummary } from "@/lib/news-quality";
 import { normalizeDescription, extractDeadline, extractEmployer } from "@/lib/text";
 import jobsSnapshot from "@/data/snapshot/jobs.json";
 import articlesSnapshot from "@/data/snapshot/articles.json";
+import { readHostedJobs } from "@/lib/hosted-store";
 
 const DATA_DIR = path.join(process.cwd(), ".data");
 
@@ -114,20 +115,43 @@ function sortByPublished<T extends { published?: string }>(items: T[]): T[] {
     .map((entry) => entry.item);
 }
 
-let jobsCache: { mtime: number; data: Job[] } | null = null;
+/** The day boundary matters: a listing expires at midnight even though the
+ * file on disk has not changed, so the cache must not outlive the day. */
+function dayKey(): string {
+  return new Date().toDateString();
+}
+
+let jobsCache: { mtime: number; day: string; data: Job[] } | null = null;
 export function getJobs(): Job[] {
   // Cache by file mtime so repeated navigations don't re-read/sanitize/sort
   // the whole store on every request.
   const p = path.join(DATA_DIR, "jobs.json");
   let mtime = -1;
   try { mtime = fs.statSync(p).mtimeMs; } catch { mtime = -1; }
-  if (jobsCache && jobsCache.mtime === mtime) return jobsCache.data;
+  const day = dayKey();
+  if (jobsCache && jobsCache.mtime === mtime && jobsCache.day === day) return jobsCache.data;
   // Do not auto-seed: jobs must come from real sources only.
   const stored = readJson<Job[]>("jobs.json", []);
   const items = stored.length > 0 ? stored : (jobsSnapshot as unknown as Job[]).map(sanitizeJob);
-  const result = sortByPublished(items);
-  jobsCache = { mtime, data: result };
+  // A listing whose deadline has passed is no longer shown, even if no
+  // aggregation has run since (hosted builds never aggregate).
+  const result = sortByPublished(activeJobs(items));
+  jobsCache = { mtime, day, data: result };
   return result;
+}
+
+/** Every live job: the file store plus any jobs posted while running on
+ * Netlify, where the filesystem is read-only and Blobs holds the additions. */
+export async function getAllJobs(): Promise<Job[]> {
+  const base = getJobs();
+  const hosted = await readHostedJobs();
+  if (!hosted.length) return base;
+  const seen = new Set(base.map((j) => j.id));
+  const merged = [
+    ...hosted.filter((j) => j && j.id && !seen.has(j.id)).map(sanitizeJob),
+    ...base,
+  ];
+  return sortByPublished(activeJobs(merged));
 }
 
 export function saveJobs(jobs: Job[]) {
