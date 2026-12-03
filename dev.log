@@ -69,3 +69,11 @@ $ next dev --webpack -p "11002"
  GET /jobs 200 in 791ms (next.js: 5ms, application-code: 786ms)
 [telegram] getUpdates status=200 ok=true ms=309
 [telegram] getUpdates status=200 ok=true ms=319
+ GET /sources 200 in 248ms (next.js: 100ms, application-code: 149ms)
+ GET / 200 in 413ms (next.js: 30ms, application-code: 383ms)
+ GET / 200 in 283ms (next.js: 51ms, application-code: 232ms)
+ GET /jobs 200 in 875ms (next.js: 299ms, application-code: 576ms)
+ GET / 200 in 697ms (next.js: 2ms, application-code: 695ms)
+ GET /sources 200 in 1108ms (next.js: 2ms, application-code: 1106ms)
+ GET / 200 in 991ms (next.js: 3ms, application-code: 988ms)
+ GET /jobs 200 in 1037ms (next.js: 1.7ms, application-code: 1036ms)
