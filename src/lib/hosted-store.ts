@@ -166,20 +166,65 @@ export async function appendHostedJobs(jobs: Job[]): Promise<void> {
   }
 }
 
+export type LockHolder = { runId: string; expiresAt: number };
+
+const LOCK_DIR = path.join(DATA_DIR, "locks");
+
+function localLockFile(key: string): string {
+  return path.join(LOCK_DIR, `${key.replace(/[^A-Za-z0-9_-]/g, "_")}.lock`);
+}
+
 /**
- * Prevents overlapping runs. Blobs' `onlyIfNew` write is atomic, so two
- * scheduled invocations cannot both take the lock; an expired lease (a run that
- * was killed mid-flight) can be taken over by the next one.
+ * Prevents overlapping runs.
+ *
+ * On Blobs the create-if-absent write is atomic, so two scheduled invocations
+ * cannot both take the lock. Locally the equivalent is an exclusive file create
+ * (`wx`), which is atomic on the filesystem — a read-then-write of the KV file
+ * would let two concurrent processes both believe they won. An expired lease
+ * (a run killed mid-flight) is taken over by the next run.
  */
-export async function acquireLock(
+export async function acquireRunLock(
   key: string,
-  holder: { runId: string; expiresAt: number },
+  holder: LockHolder,
 ): Promise<{ ok: boolean; heldBy?: unknown }> {
+  if (hostedKv().kind === "file") {
+    const file = localLockFile(key);
+    try {
+      if (!fs.existsSync(LOCK_DIR)) fs.mkdirSync(LOCK_DIR, { recursive: true });
+    } catch {
+      /* read-only host: nothing to lock against */
+    }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        fs.writeFileSync(file, JSON.stringify(holder), { encoding: "utf8", flag: "wx" });
+        return { ok: true };
+      } catch (err: any) {
+        if (err?.code !== "EEXIST") {
+          console.warn(`[hosted] could not take lock: ${err?.message || err}`);
+          return { ok: true }; // never block work because locking itself failed
+        }
+        let current: LockHolder | null = null;
+        try {
+          current = JSON.parse(fs.readFileSync(file, "utf8")) as LockHolder;
+        } catch {
+          current = null;
+        }
+        if (current && Number(current.expiresAt) > Date.now()) return { ok: false, heldBy: current };
+        try {
+          fs.unlinkSync(file);
+        } catch {
+          /* someone else already removed it */
+        }
+      }
+    }
+    return { ok: false, heldBy: null };
+  }
+
   const store = hostedKv();
   const created = await store.set(key, holder, { onlyIfNew: true, timeoutMs: WRITE_TIMEOUT_MS });
   if (created) return { ok: true };
 
-  const current = await store.get<{ runId?: string; expiresAt?: number }>(key, WRITE_TIMEOUT_MS);
+  const current = await store.get<LockHolder>(key, WRITE_TIMEOUT_MS);
   if (current && Number(current.expiresAt) > Date.now()) return { ok: false, heldBy: current };
 
   // Stale lease from a run that never finished: take it over.
@@ -187,10 +232,16 @@ export async function acquireLock(
   return { ok: true };
 }
 
-export async function releaseLock(key: string, runId: string): Promise<void> {
+export async function releaseRunLock(key: string, runId: string): Promise<void> {
   try {
+    if (hostedKv().kind === "file") {
+      const file = localLockFile(key);
+      const current = JSON.parse(fs.readFileSync(file, "utf8")) as LockHolder;
+      if (current?.runId === runId) fs.unlinkSync(file);
+      return;
+    }
     const store = hostedKv();
-    const current = await store.get<{ runId?: string }>(key, WRITE_TIMEOUT_MS);
+    const current = await store.get<LockHolder>(key, WRITE_TIMEOUT_MS);
     if (current?.runId === runId) await store.delete(key, WRITE_TIMEOUT_MS);
   } catch (err) {
     console.warn(`[hosted] could not release lock: ${(err as Error).message}`);

@@ -26,6 +26,7 @@ export const SOURCES: SourceConfig[] = [
   { id: "tg-jobs-hawassa", kind: "telegram-web", name: "Hawassa Jobs", pillar: "jobs", channel: "@hawassajobs", enabled: true, verified: true },
   { id: "tg-jobs-abay", kind: "telegram-web", name: "Abay Jobs", pillar: "jobs", channel: "@abayjobscom", enabled: true, verified: true },
   { id: "tg-jobs-mols", kind: "telegram-web", name: "Ministry of Labor and Skills", pillar: "jobs", channel: "@fdre_molsofficial", enabled: true, verified: true },
+  { id: "tg-jobs-melat", kind: "telegram-web", name: "Melat Nigussie", pillar: "jobs", channel: "@melat_nigussie_16", enabled: true, verified: false },
   // Private review group: user submissions from /submit are posted here and read back.
   { id: "tg-jobs-submissions", kind: "telegram-group", name: "EthioSeraHub Submissions", pillar: "jobs", channel: "@ethioserahub", enabled: true, verified: true },
   { id: "tg-news-tikvah", kind: "telegram-web", name: "Tikvah Ethiopia (Telegram)", pillar: "news", channel: "@tikvahethiopia", enabled: true, verified: false },

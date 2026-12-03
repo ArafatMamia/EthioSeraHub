@@ -4,7 +4,7 @@ import { handlePrivateMessage } from "@/lib/telegram/commands";
 import { botConfigured, botEnvPresence, tgApi } from "@/lib/telegram/api";
 import { subscriberCount } from "@/lib/telegram/subscribers";
 import { rememberGroupChat } from "@/lib/telegram/group";
-import { appendHostedJobs, hostedStorage } from "@/lib/hosted-store";
+import { appendHostedJobs, storageKind } from "@/lib/hosted-store";
 import { parseJob } from "@/lib/aggregator/adapters/telegramweb";
 import type { SourceConfig } from "@/lib/aggregator/types";
 import type { Job } from "@/data/jobs";
@@ -93,7 +93,7 @@ export async function POST(req: Request) {
     if (channelPost) {
       const post = postFromMessage(channelPost);
       if (post && (post.text || post.photo)) appendPosts([post]);
-      if (post && hostedStorage()) {
+      if (post) {
         const job = hostedJobFromPost(post);
         if (job) await appendHostedJobs([job]);
       }
@@ -108,10 +108,8 @@ export async function POST(req: Request) {
       if (post && (post.text || post.photo)) {
         appendPosts([post]);
         rememberGroupChat(post.chat, post.chatTitle);
-        if (hostedStorage()) {
-          const job = hostedJobFromPost(post);
-          if (job) await appendHostedJobs([job]);
-        }
+        const job = hostedJobFromPost(post);
+        if (job) await appendHostedJobs([job]);
       }
       return NextResponse.json({ ok: true, stored: Boolean(post) });
     }
@@ -150,6 +148,7 @@ export async function GET() {
     configured,
     mode: botEnvPresence().mode,
     env: botEnvPresence(),
+    storage: storageKind(),
     webhookUrl,
     pendingUpdates: pending,
     lastError,

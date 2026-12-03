@@ -9,7 +9,7 @@ import { telegramWebAdapter } from "@/lib/aggregator/adapters/telegramweb";
 import { telegramGroupAdapter } from "@/lib/aggregator/adapters/telegramgroup";
 import type { SourceConfig, SourceFetchResult } from "@/lib/aggregator/types";
 import { activeJobs, getJobs } from "@/lib/store";
-import { readHostedJobs, writeHostedJobs, acquireLock, releaseLock, hostedKv, storageKind } from "@/lib/hosted-store";
+import { readHostedJobs, writeHostedJobs, acquireRunLock, releaseRunLock, hostedKv, storageKind } from "@/lib/hosted-store";
 import { botConfigured, escapeHtml, sendMessage } from "@/lib/telegram/api";
 import { groupChatId } from "@/lib/telegram/group";
 
@@ -154,7 +154,7 @@ export async function runHostedAggregation(options: {
     errors: [],
   };
 
-  const lock = await acquireLock(LOCK_KEY, { runId, expiresAt: startedAt + LOCK_TTL_MS });
+  const lock = await acquireRunLock(LOCK_KEY, { runId, expiresAt: startedAt + LOCK_TTL_MS });
   if (!lock.ok) {
     console.log(`[cron] run ${runId} skipped: another run holds the lock`);
     return { ...result, skipped: "locked", durationMs: Date.now() - startedAt };
@@ -274,8 +274,8 @@ export async function runHostedAggregation(options: {
     state.lastError = undefined;
     state.published = [...published].slice(-MAX_PUBLISHED_TRACKED);
     state.stats.runs += 1;
-    state.stats.jobsStored += result.stored;
-    state.stats.jobsPublished += result.published;
+    state.stats.jobsStored += dryRun ? 0 : result.stored;
+    state.stats.jobsPublished += dryRun ? 0 : result.published;
     if (!dryRun) {
       await hostedKv().set(STATE_KEY, state, { timeoutMs: 5000 });
     }
@@ -302,7 +302,7 @@ export async function runHostedAggregation(options: {
     }
     return result;
   } finally {
-    await releaseLock(LOCK_KEY, runId);
+    await releaseRunLock(LOCK_KEY, runId);
   }
 }
 

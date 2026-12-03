@@ -276,3 +276,98 @@ $ next dev --webpack -p "11002"
  GET /sources 200 in 578ms (next.js: 173ms, application-code: 405ms)
  GET /sources 200 in 244ms (next.js: 81ms, application-code: 163ms)
  GET /sources 200 in 237ms (next.js: 8ms, application-code: 228ms)
+ GET /sources 200 in 240ms (next.js: 21ms, application-code: 218ms)
+ GET /sources 200 in 254ms (next.js: 8ms, application-code: 245ms)
+ GET /sources 200 in 164ms (next.js: 11ms, application-code: 153ms)
+ GET /jobs 200 in 1135ms (next.js: 22ms, application-code: 1113ms)
+ GET /jobs 200 in 627ms (next.js: 4ms, application-code: 623ms)
+ GET /jobs 200 in 294ms (next.js: 34ms, application-code: 260ms)
+[telegram] getUpdates status=409 ok=false ms=304 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=388 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=304 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=304 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+ GET /sources 200 in 633ms (next.js: 125ms, application-code: 508ms)
+ GET /sources 200 in 306ms (next.js: 9ms, application-code: 296ms)
+ GET /jobs 200 in 1399ms (next.js: 211ms, application-code: 1188ms)
+ GET /jobs 200 in 1058ms (next.js: 32ms, application-code: 1025ms)
+ GET /sources 200 in 502ms (next.js: 68ms, application-code: 434ms)
+ GET /sources 200 in 197ms (next.js: 6ms, application-code: 190ms)
+ GET /sources 200 in 119ms (next.js: 23ms, application-code: 96ms)
+ GET /sources 200 in 48ms (next.js: 6ms, application-code: 42ms)
+ GET /jobs 200 in 374ms (next.js: 18ms, application-code: 356ms)
+[telegram] getUpdates status=409 ok=false ms=319 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=302 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=297 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=314 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=307 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=356 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=303 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=385 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+ GET /jobs 200 in 1023ms (next.js: 6ms, application-code: 1017ms)
+ GET /sources 200 in 288ms (next.js: 3ms, application-code: 285ms)
+ GET /sources 200 in 104ms (next.js: 4ms, application-code: 100ms)
+ GET /sources 200 in 26ms (next.js: 3ms, application-code: 23ms)
+[telegram] getUpdates status=409 ok=false ms=299 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=286 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=318 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=295 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+ GET /sources 200 in 534ms (next.js: 312ms, application-code: 222ms)
+ GET /sources 200 in 121ms (next.js: 7ms, application-code: 114ms)
+ GET /sources 200 in 212ms (next.js: 7ms, application-code: 206ms)
+ GET /sources 200 in 110ms (next.js: 5ms, application-code: 105ms)
+ GET /sources 200 in 78ms (next.js: 4ms, application-code: 74ms)
+ GET /sources 200 in 43ms (next.js: 3ms, application-code: 40ms)
+[telegram] getUpdates status=409 ok=false ms=303 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=387 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+ GET /sources 200 in 281ms (next.js: 13ms, application-code: 268ms)
+ GET /sources 200 in 159ms (next.js: 46ms, application-code: 113ms)
+ GET /sources 200 in 55ms (next.js: 3ms, application-code: 52ms)
+[telegram] getUpdates status=409 ok=false ms=292 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=307 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+ GET /jobs 200 in 156ms (next.js: 22ms, application-code: 134ms)
+ GET /sources 200 in 250ms (next.js: 2ms, application-code: 248ms)
+ GET /sources 200 in 898ms (next.js: 3ms, application-code: 895ms)
+ GET /jobs 200 in 819ms (next.js: 1.9ms, application-code: 817ms)
+ GET /jobs 200 in 181ms (next.js: 3ms, application-code: 178ms)
+[telegram] getUpdates status=409 ok=false ms=307 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+ GET / 200 in 132ms (next.js: 34ms, application-code: 98ms)
+[telegram] getUpdates status=409 ok=false ms=309 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=281 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+ GET /sources 200 in 201ms (next.js: 3ms, application-code: 197ms)
+ GET / 200 in 456ms (next.js: 6ms, application-code: 450ms)
+ GET /jobs 200 in 202ms (next.js: 6ms, application-code: 196ms)
+ GET / 200 in 52ms (next.js: 1.9ms, application-code: 50ms)
+ GET /jobs 200 in 98ms (next.js: 1.6ms, application-code: 96ms)
+[telegram] getUpdates status=409 ok=false ms=283 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=374 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=295 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=295 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+ GET /sources 200 in 151ms (next.js: 14ms, application-code: 137ms)
+ GET / 200 in 162ms (next.js: 51ms, application-code: 111ms)
+ GET /jobs 200 in 321ms (next.js: 9ms, application-code: 312ms)
+[telegram] getUpdates status=409 ok=false ms=300 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=316 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=298 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+[telegram] getUpdates status=409 ok=false ms=299 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+ GET / 200 in 228ms (next.js: 3ms, application-code: 226ms)
+ GET /sources 200 in 797ms (next.js: 2ms, application-code: 795ms)
+ GET /jobs 200 in 895ms (next.js: 4ms, application-code: 891ms)
+ GET /jobs 200 in 140ms (next.js: 5ms, application-code: 135ms)
+[telegram] getUpdates status=409 ok=false ms=296 description=Conflict: can't use getUpdates method while webhook is active; use deleteWebhook to delete the webhook first
+ GET /news 200 in 186ms (next.js: 46ms, application-code: 141ms)
+ GET /sources 200 in 39ms (next.js: 4ms, application-code: 35ms)
+ GET /sources 200 in 105ms (next.js: 3ms, application-code: 102ms)
+ GET /alerts 200 in 369ms (next.js: 314ms, application-code: 55ms)
+ GET /api/alerts/preferences 200 in 523ms (next.js: 294ms, application-code: 229ms)
+ GET /api/alerts/preferences 200 in 526ms (next.js: 294ms, application-code: 231ms)
+ GET /api/articles 200 in 934ms (next.js: 295ms, application-code: 640ms)
+ GET /api/jobs 200 in 956ms (next.js: 295ms, application-code: 661ms)
+ GET /api/articles 200 in 157ms (next.js: 1.6ms, application-code: 155ms)
+ GET /sources 200 in 463ms (next.js: 140ms, application-code: 324ms)
+ GET /api/jobs 200 in 185ms (next.js: 2ms, application-code: 183ms)
+ GET /alerts 200 in 48ms (next.js: 8ms, application-code: 40ms)
+ GET /jobs 200 in 408ms (next.js: 100ms, application-code: 308ms)
+[telegram] getWebhookInfo status=200 ok=true ms=554
+[telegram] getWebhookInfo status=200 ok=true ms=560
+ GET /api/telegram/webhook 200 in 1053ms (next.js: 295ms, application-code: 758ms)
+ GET /api/telegram/webhook 200 in 1054ms (next.js: 295ms, application-code: 759ms)
