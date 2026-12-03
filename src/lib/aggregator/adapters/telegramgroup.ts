@@ -19,6 +19,9 @@ export const telegramGroupAdapter: SourceAdapter = {
     const posts = postsForChannel(chat, 80).filter((p) => p.text);
     if (!posts.length) return {};
 
+    const postIds = posts.map((p) => p.messageId);
+    const window = { min: Math.min(...postIds), max: Math.max(...postIds), ids: postIds };
+
     const now = new Date().toISOString();
     const privateGroup = /^-?\d+$/.test(chat);
     const jobs: RawJob[] = posts.map((p) => {
@@ -40,6 +43,6 @@ export const telegramGroupAdapter: SourceAdapter = {
       return true;
     });
 
-    return { jobs: unique.slice(0, 80) };
+    return { jobs: unique.slice(0, 80), window };
   },
 };

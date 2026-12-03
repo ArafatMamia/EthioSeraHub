@@ -1,4 +1,4 @@
-import { SOURCES, enabledSources } from "@/lib/sources";
+import { enabledSources } from "@/lib/sources";
 import { manualAdapter } from "./adapters/manual";
 import { rssAdapter } from "./adapters/rss";
 import { telegramAdapter } from "./adapters/telegram";
@@ -6,7 +6,9 @@ import { telegramWebAdapter } from "./adapters/telegramweb";
 import { telegramGroupAdapter } from "./adapters/telegramgroup";
 import { dedupJobs, dedupArticles } from "./dedup";
 import { getJobs, saveJobs, getArticles, saveArticles, activeJobs, sanitizeText } from "@/lib/store";
-import { syncBotInbox } from "@/lib/telegram/inbox";
+import { syncBotInbox, removePosts } from "@/lib/telegram/inbox";
+import { submissionExists } from "@/lib/telegram/submissions";
+import { groupChatId } from "@/lib/telegram/group";
 import { condenseHeadline, isPromotional, presentSummary } from "@/lib/news-quality";
 import type { Job } from "@/data/jobs";
 import type { Article } from "@/data/news";
@@ -24,7 +26,36 @@ function adapterFor(kind: string) {
   return ADAPTERS[kind];
 }
 
-export async function runAggregation(pillar?: "jobs" | "news", origin?: string) {
+type Window = { min: number; max: number; ids: number[] };
+
+/** Message id embedded in a Telegram job id (`<source>-tw-<id>`) or in a saved
+ * submission (`tg-jobs-submissions-<id>`). */
+function messageIdFromJobId(id: string): number | null {
+  const m = /-tw-(\d+)$/.exec(id) || /^tg-jobs-submissions-(\d+)$/.exec(id);
+  return m ? Number(m[1]) : null;
+}
+
+export type AggregationResult = {
+  jobs: number;
+  articles: number;
+  removedExpired: number;
+  removedDeleted: number;
+  errors: { source: string; error: string }[];
+};
+
+let running: Promise<AggregationResult> | null = null;
+
+export function runAggregation(pillar?: "jobs" | "news", origin?: string): Promise<AggregationResult> {
+  // The poller, the admin page and page requests can all trigger a run. Only
+  // one may read/modify the store at a time, or one run overwrites another.
+  if (running) return running;
+  running = runAggregationOnce(pillar, origin).finally(() => {
+    running = null;
+  });
+  return running;
+}
+
+async function runAggregationOnce(pillar?: "jobs" | "news", origin?: string): Promise<AggregationResult> {
   // Bot updates first: channel posts land in the inbox the adapters read, and
   // private commands are answered with links back to this origin.
   await syncBotInbox(origin);
@@ -34,7 +65,10 @@ export async function runAggregation(pillar?: "jobs" | "news", origin?: string) 
   const sources = enabledSources(pillar).sort(
     (a, b) => Number(a.id === "rss-jobs-srafelagi") - Number(b.id === "rss-jobs-srafelagi"),
   );
-  const allJobs: Job[] = [...getJobs()];
+  const existing = [...getJobs()];
+  const existingIds = new Set(existing.map((j) => j.id));
+  const fetched: Job[] = [];
+  const windows = new Map<string, { name: string; win: Window }>();
   const allArticles: Article[] = [...getArticles()];
   const errors: { source: string; error: string }[] = [];
 
@@ -43,6 +77,7 @@ export async function runAggregation(pillar?: "jobs" | "news", origin?: string) 
     if (!adapter) continue;
     try {
       const res = await adapter.fetch(src);
+      if (res.window) windows.set(src.id, { name: src.name, win: res.window });
       if (res.jobs) {
         for (const rj of res.jobs) {
           const job: Job = {
@@ -69,7 +104,7 @@ export async function runAggregation(pillar?: "jobs" | "news", origin?: string) 
             verified: rj.verified ?? src.verified,
             trending: rj.trending,
           };
-          allJobs.push(job);
+          fetched.push(job);
         }
       }
       if (res.articles) {
@@ -100,17 +135,58 @@ export async function runAggregation(pillar?: "jobs" | "news", origin?: string) 
     }
   }
 
-  const dedupedJobs = dedupJobs(allJobs);
+  // Existing entries first: a stored structured submission must keep priority
+  // over its re-parsed copy from the inbox.
+  let merged = dedupJobs([...existing, ...fetched]);
+  const beforePrune = merged.length;
+
+  // A Telegram post that was deleted is absent from the fresh window. Jobs
+  // inside that window whose message no longer exists are dropped; older jobs
+  // outside the fetched window are left alone (they merely scrolled off).
+  for (const [sourceId, { name, win }] of windows) {
+    const ids = new Set(win.ids);
+    merged = merged.filter((j) => {
+      if (j.source !== name && !j.id.startsWith(`${sourceId}-`)) return true;
+      const mid = messageIdFromJobId(j.id);
+      if (mid == null) return true;
+      if (mid < win.min || mid > win.max) return true;
+      return ids.has(mid);
+    });
+  }
+
+  // Telegram does not send deletion updates, so probe saved submissions. The
+  // mirrored inbox post is removed too, otherwise it would be re-ingested.
+  const submissionIds = merged
+    .filter((j) => /^tg-jobs-submissions-\d+$/.test(j.id))
+    .slice(0, 20)
+    .map((j) => Number(j.id.replace("tg-jobs-submissions-", "")));
+  if (submissionIds.length) {
+    const chat = groupChatId();
+    for (const mid of submissionIds) {
+      if (await submissionExists(mid)) continue;
+      removePosts(chat, [mid]);
+      merged = merged.filter((j) => j.id !== `tg-jobs-submissions-${mid}` && !j.id.endsWith(`-tw-${mid}`));
+    }
+  }
+
+  const removedDeleted = beforePrune - merged.length;
+
+  // Newly discovered jobs are stacked on top; re-fetched ones keep their place.
+  const ordered = [
+    ...merged.filter((j) => !existingIds.has(j.id)),
+    ...merged.filter((j) => existingIds.has(j.id)),
+  ];
+
   const dedupedArticles = dedupArticles(allArticles);
-  // filter expired
-  const liveJobs = activeJobs(dedupedJobs);
+  const liveJobs = activeJobs(ordered);
   saveJobs(liveJobs);
   saveArticles(dedupedArticles);
 
   return {
     jobs: liveJobs.length,
     articles: dedupedArticles.length,
-    removedExpired: dedupedJobs.length - liveJobs.length,
+    removedExpired: ordered.length - liveJobs.length,
+    removedDeleted,
     errors,
   };
 }

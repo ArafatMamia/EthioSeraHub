@@ -21,10 +21,13 @@ export function dedupJobs(list: Job[]): Job[] {
     const k = jobKey(j);
     if (seen.has(k)) continue;
     // fuzzy: also check title similarity against existing
+    // Fuzzy matching needs a real employer on both sides. Comparing empty
+    // organizations made every org-less vacancy look like a duplicate of any
+    // other with a similar title, silently dropping newly posted jobs.
     const dup = out.find((e) => {
       const t1 = norm(e.title), t2 = norm(j.title);
       const o1 = norm(e.organization), o2 = norm(j.organization);
-      return o1 === o2 && t1.length > 8 && t2.length > 8 && (t1 === t2 || t1.includes(t2) || t2.includes(t1));
+      return Boolean(o1) && o1 === o2 && t1.length > 8 && t2.length > 8 && (t1 === t2 || t1.includes(t2) || t2.includes(t1));
     });
     if (dup) continue;
     seen.add(k);

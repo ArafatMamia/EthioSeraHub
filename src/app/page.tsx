@@ -70,7 +70,8 @@ export default function Home() {
               </h1>
               <div className="mt-space-xs font-headline-sm text-headline-sm text-secondary font-semibold">የሥራና የዜና መረጃዎች በአንድ ቦታ</div>
               <p className="mt-space-md font-body-lg text-body-lg text-on-surface-variant max-w-3xl">
-                Never miss an opportunity or market shift. We aggregate, verify, and deliver vacancies from top Ethiopian enterprises, UN agencies, and leading Telegram broadcast channels into one zero-scam platform.
+                Never miss an opportunity or market shift. We aggregate, verify, and deliver vacancies from top Ethiopian enterprises, UN agencies, and leading Telegram broadcast channels into one zero-scam platform. Posting a job is{" "}
+                <span className="font-semibold text-secondary">100% free</span> — no fees, ever.
               </p>
               <div className="flex flex-wrap items-center gap-space-sm mt-space-lg">
                 <Link href="/jobs" className="inline-flex items-center gap-space-xs px-6 py-3 rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-all shadow-md hover:shadow-lg">
@@ -80,6 +81,10 @@ export default function Home() {
                 <Link href="/news" className="inline-flex items-center gap-space-xs px-6 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all shadow-sm">
                   <span className="material-symbols-outlined text-[20px]">newspaper</span>
                   <span>Read Economic News Wire</span>
+                </Link>
+                <Link href="/submit" className="inline-flex items-center gap-space-xs px-6 py-3 rounded-xl bg-secondary-fixed text-on-secondary-fixed font-label-md text-label-md hover:bg-secondary-fixed-dim transition-all shadow-sm">
+                  <span className="material-symbols-outlined text-[20px]">add_circle</span>
+                  <span>Post a Job — Free</span>
                 </Link>
                 <Link href="/alerts" className="inline-flex items-center gap-1 font-label-md text-label-md text-secondary hover:underline pl-space-xs py-2">
                   <span>or Connect Telegram Bot (@EthioSeraHubBot)</span>
@@ -385,6 +390,43 @@ export default function Home() {
                     </div>
                   ))}
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* FREE JOB POSTING */}
+        <section className="w-full py-space-xl bg-background">
+          <div className="max-w-[1440px] mx-auto px-margin">
+            <div className="bg-surface-container-lowest rounded-xl p-space-lg md:p-space-xl shadow-md grid gap-space-lg lg:grid-cols-12 items-center">
+              <div className="lg:col-span-7">
+                <div className="inline-flex items-center gap-space-xs px-3 py-1 rounded-full bg-surface-container-low font-label-sm text-label-sm text-secondary font-bold mb-space-sm">
+                  <span className="material-symbols-outlined text-[16px]">campaign</span>
+                  For employers &amp; recruiters
+                </div>
+                <h2 className="font-headline-lg text-headline-lg text-primary tracking-tight">Post a job for free. Always.</h2>
+                <p className="mt-space-xs font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                  No posting fees. No registration charge. No credit card. Publish your vacancy on EthioSeraHub and it goes straight to our verified Telegram group and the live jobs feed — reaching thousands of Ethiopian job seekers in minutes.
+                </p>
+                <div className="mt-space-md flex flex-wrap items-center gap-space-sm">
+                  {["100% free postings", "No account needed", "Live within minutes"].map((t) => (
+                    <span key={t} className="inline-flex items-center gap-1 px-space-sm py-1 rounded-full bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm">
+                      <span className="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+                      {t}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div className="lg:col-span-5 flex flex-col gap-space-sm">
+                <Link href="/submit" className="inline-flex items-center justify-center gap-space-xs px-6 py-3.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container transition-all shadow-md">
+                  <span className="material-symbols-outlined text-[20px]">post_add</span>
+                  <span>Post a Job — Free</span>
+                </Link>
+                <Link href="/jobs" className="inline-flex items-center justify-center gap-space-xs px-6 py-3 rounded-xl bg-surface-container-low text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container transition-colors">
+                  <span className="material-symbols-outlined text-[18px]">work</span>
+                  <span>Browse open roles</span>
+                </Link>
+                <p className="text-center font-body-sm text-body-sm text-on-surface-variant">Free for seekers. Free for employers. Free forever.</p>
               </div>
             </div>
           </div>

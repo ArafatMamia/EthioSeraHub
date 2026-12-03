@@ -104,8 +104,13 @@ function publishedTime(value: string): number {
 /** Newest first, so every listing surface starts with the latest post. */
 function sortByPublished<T extends { published?: string }>(items: T[]): T[] {
   return items
-    .map((item, index) => ({ item, index, time: publishedTime(item.published || "") }))
-    .sort((a, b) => (b.time - a.time) || (a.index - b.index))
+    .map((item, index) => ({
+      item,
+      index,
+      time: publishedTime(item.published || ""),
+      fetched: publishedTime((item as { fetchedAt?: string }).fetchedAt || ""),
+    }))
+    .sort((a, b) => (b.time - a.time) || (b.fetched - a.fetched) || (a.index - b.index))
     .map((entry) => entry.item);
 }
 

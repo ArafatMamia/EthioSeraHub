@@ -93,6 +93,17 @@ export function appendPosts(posts: BotPost[]) {
   writeJson(INBOX_FILE, merged.slice(-MAX_POSTS));
 }
 
+/** Drop mirrored posts for messages deleted in Telegram, so the aggregator
+ * does not re-ingest them on the next run. */
+export function removePosts(chat: string, messageIds: number[]): void {
+  const target = String(chat || "").trim();
+  if (!target || !messageIds.length) return;
+  const ids = new Set(messageIds.map(Number));
+  const posts = readInbox();
+  const kept = posts.filter((p) => !(p.chat === target && ids.has(p.messageId)));
+  if (kept.length !== posts.length) writeJson(INBOX_FILE, kept);
+}
+
 /** Posts for one channel, newest first. */
 export function postsForChannel(channel: string, limit = 40): BotPost[] {
   const target = (channel || "").replace(/^@/, "").toLowerCase();

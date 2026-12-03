@@ -23,5 +23,12 @@ export type RawJob = Partial<Job> & { sourceId: string; fetchedAt: string };
 export type RawArticle = Partial<Article> & { sourceId: string; fetchedAt: string };
 
 export interface SourceAdapter {
-  fetch(source: SourceConfig): Promise<{ jobs?: RawJob[]; articles?: RawArticle[] }>;
+  fetch(source: SourceConfig): Promise<SourceFetchResult>;
 }
+
+export type SourceFetchResult = {
+  jobs?: RawJob[];
+  articles?: RawArticle[];
+  /** Message-id window this fetch covered, so deleted posts can be pruned. */
+  window?: { min: number; max: number; ids: number[] };
+};

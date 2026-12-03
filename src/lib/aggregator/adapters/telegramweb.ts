@@ -214,6 +214,12 @@ function uniqueJobs(jobs: RawJob[]): RawJob[] {
   });
 }
 
+function scrapeWindow(starts: { id: string }[]): { min: number; max: number; ids: number[] } | undefined {
+  const ids = starts.map((s) => Number(s.id)).filter((n) => Number.isFinite(n) && n > 0);
+  if (!ids.length) return undefined;
+  return { min: Math.min(...ids), max: Math.max(...ids), ids };
+}
+
 function uniqueArticles(articles: RawArticle[]): RawArticle[] {
   const seen = new Set<string>();
   return articles.filter((a) => {
@@ -236,19 +242,21 @@ export const telegramWebAdapter: SourceAdapter = {
       const botPosts = postsForChannel(channel, 40).filter((p) => p.text);
       if (botPosts.length) {
         const botNow = new Date().toISOString();
+        const botIds = botPosts.map((p) => p.messageId);
+        const window = { min: Math.min(...botIds), max: Math.max(...botIds), ids: botIds };
         if (source.pillar === "jobs") {
           const jobs: RawJob[] = botPosts.map((p, i) => {
             const job = parseJob(p.text, source, i, botNow, String(p.messageId), channel);
             job.published = botPostDate(p);
             return job;
           });
-          return { jobs: uniqueJobs(jobs).slice(0, 40) };
+          return { jobs: uniqueJobs(jobs).slice(0, 40), window };
         }
         const articles: RawArticle[] = [];
         for (const post of botPosts.slice(0, 12)) {
           articles.push(await articleFromBotPost(post, source, botNow));
         }
-        return { articles: uniqueArticles(articles).slice(0, 30) };
+        return { articles: uniqueArticles(articles).slice(0, 30), window };
       }
     }
 
@@ -298,7 +306,7 @@ export const telegramWebAdapter: SourceAdapter = {
         seen.add(k);
         return true;
       });
-      return { jobs: unique.slice(0, 40) };
+      return { jobs: unique.slice(0, 40), window: scrapeWindow(starts) };
     }
 
     // news articles
@@ -355,6 +363,6 @@ export const telegramWebAdapter: SourceAdapter = {
       return true;
     });
 
-    return { articles: unique.slice(0, 30) };
+    return { articles: unique.slice(0, 30), window: scrapeWindow(starts) };
   },
 };

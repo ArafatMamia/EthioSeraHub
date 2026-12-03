@@ -151,3 +151,21 @@ export async function submitJob(raw: SubmissionInput): Promise<{ messageId: numb
 
   return { messageId, chatId };
 }
+
+/**
+ * Whether a message the bot posted to the group still exists. Telegram does not
+ * send deletion updates, so a missing post is detected by editing it: a deleted
+ * message answers "message to edit not found". Any other error (too old, not
+ * editable, network) means "unknown" and the job is kept.
+ */
+export async function submissionExists(messageId: number): Promise<boolean> {
+  const chatId = groupChatId();
+  if (!chatId || !botConfigured() || !messageId) return true;
+  try {
+    await tgApi("editMessageReplyMarkup", { chat_id: chatId, message_id: messageId });
+    return true;
+  } catch (e: any) {
+    const message = String(e?.message || "");
+    return !/not found/i.test(message);
+  }
+}

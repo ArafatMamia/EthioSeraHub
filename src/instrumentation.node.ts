@@ -9,6 +9,8 @@
 export {};
 
 const POLL_INTERVAL_MS = 20000;
+const AGGREGATE_JOBS_MS = 60 * 1000;
+const AGGREGATE_NEWS_MS = 10 * 60 * 1000;
 
 if (process.env.NEXT_PHASE !== "phase-production-build") {
   void start();
@@ -31,4 +33,25 @@ async function start() {
   }, POLL_INTERVAL_MS);
   // Do not hold the process open on its own.
   if (typeof timer.unref === "function") timer.unref();
+
+  // Keep the feed fresh without waiting for a manual "Run aggregation".
+  const aggregate = async (pillar: "jobs" | "news") => {
+    try {
+      const { runAggregation } = await import("./lib/aggregator");
+      await runAggregation(pillar, origin);
+    } catch {
+      // A source outage must not stop later runs.
+    }
+  };
+
+  const first = setTimeout(() => {
+    void aggregate("jobs");
+    void aggregate("news");
+  }, 10000);
+  if (typeof first.unref === "function") first.unref();
+
+  const jobsTimer = setInterval(() => void aggregate("jobs"), AGGREGATE_JOBS_MS);
+  const newsTimer = setInterval(() => void aggregate("news"), AGGREGATE_NEWS_MS);
+  if (typeof jobsTimer.unref === "function") jobsTimer.unref();
+  if (typeof newsTimer.unref === "function") newsTimer.unref();
 }
