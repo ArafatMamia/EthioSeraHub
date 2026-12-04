@@ -202,14 +202,33 @@ export function saveArticles(articles: Article[]) {
   articlesCache = null;
 }
 
+export function parseDeadlineDate(deadline: string): Date | null {
+  if (!deadline) return null;
+  const s = String(deadline).trim();
+  if (!s) return null;
+  // Direct parse first (handles ISO and RFC dates).
+  let d = new Date(s);
+  if (!isNaN(d.getTime())) return d;
+  // Strip ordinal suffixes: "December 5th, 2026" -> "December 5, 2026".
+  const ordinal = s.replace(/(\d+)(st|nd|rd|th)/gi, "$1");
+  d = new Date(ordinal);
+  if (!isNaN(d.getTime())) return d;
+  // Try common "DD Month YYYY" / "Month DD YYYY" via Date.parse fallbacks.
+  const cleaned = ordinal.replace(/[^\w\s,\-]/g, " ").replace(/\s+/g, " ").trim();
+  d = new Date(cleaned);
+  if (!isNaN(d.getTime())) return d;
+  return null;
+}
+
 export function isExpired(deadline: string): boolean {
-  if (!deadline) return false;
-  const d = new Date(deadline);
-  if (isNaN(d.getTime())) return false;
+  const d = parseDeadlineDate(deadline);
+  if (!d) return false; // unparseable deadlines are kept (not auto-removed)
   // expired if deadline date is before today (start of day)
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  return d < today;
+  const dd = new Date(d);
+  dd.setHours(0, 0, 0, 0);
+  return dd < today;
 }
 
 export function activeJobs(jobs: Job[]): Job[] {

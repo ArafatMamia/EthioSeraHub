@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const mailto =
-  "mailto:contact@ethioserahub.com?subject=Recruitment%20services%20enquiry";
+  "mailto:arafmamia@gmail.com?subject=Recruitment%20services%20enquiry";
 
 const highlights = [
   { icon: "campaign", text: "You share the role, requirements and timeline." },

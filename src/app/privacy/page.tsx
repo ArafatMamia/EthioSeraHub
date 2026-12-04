@@ -55,8 +55,8 @@ export default function PrivacyPage() {
       <h2 className="text-xl font-semibold mt-6 mb-2">Contact</h2>
       <p className="mb-4" style={{ color: "var(--muted)" }}>
         Questions about this policy can be sent to{" "}
-        <a href="mailto:contact@ethioserahub.com" className="text-primary hover:underline">
-          contact@ethioserahub.com
+        <a href="mailto:arafmamia@gmail.com" className="text-primary hover:underline">
+          arafmamia@gmail.com
         </a>{" "}
         or through the contact options on the Site.
       </p>

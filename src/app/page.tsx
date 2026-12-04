@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PostJobTrigger from "@/components/PostJobTrigger";
 import { getAllJobs, getArticles } from "@/lib/store";
+import { getAllTenders } from "@/lib/tender-store";
 import { jobEmployer, jobSourceLabel, jobSummary, type Job } from "@/data/jobs";
 
 /** Newest listing that reads well in the small bot mockup: a named employer,
@@ -39,6 +40,7 @@ export const metadata: Metadata = {
 export default async function Home() {
   const jobs = await getAllJobs();
   const articles = getArticles();
+  const tenders = await getAllTenders();
   const enabledSources = SOURCES.filter((s) => s.enabled);
   const channels = enabledSources.length;
   const recentJobs = jobs.slice(0, 3);
@@ -76,11 +78,11 @@ export default async function Home() {
             </div>
             <div className="max-w-4xl mb-space-lg">
               <h1 className="font-headline-xl text-headline-xl text-primary tracking-tight">
-                Ethiopia’s Pulse for Jobs &amp; Breaking News
+                Ethiopia’s Pulse for Jobs, Tenders &amp; Breaking News
               </h1>
-              <div className="mt-space-xs font-headline-sm text-headline-sm text-secondary font-semibold">የሥራና የዜና መረጃዎች በአንድ ቦታ</div>
+                              <div className="mt-space-xs font-headline-sm text-headline-sm text-secondary font-semibold">የሥራ፣ የመወዳደሪያ እና የዜና መረጃዎች በአንድ ቦታ</div>
               <p className="mt-space-md font-body-lg text-body-lg text-on-surface-variant max-w-3xl">
-                EthioSeraHub is an Ethiopia-focused jobs and news desk, not a firehose of forwarded messages. Every listing names the publisher it came from and carries a source-verification label, postings that ask applicants for fees are flagged or removed, and direct submissions are reviewed before they go live. Employers who would rather hand over the work can have a vacancy run end to end — screening and shortlist included — with the hiring decision staying with them.
+                EthioSeraHub is an Ethiopia-focused jobs, tenders and news desk, not a firehose of forwarded messages. Every listing names the publisher it came from and carries a source-verification label, postings that ask applicants for fees are flagged or removed, and direct submissions are reviewed before they go live. Employers who would rather hand over the work can have a vacancy run end to end — screening and shortlist included — with the hiring decision staying with them; tender seekers get aggregated government, NGO and institutional bids with deadlines, eligibility checks and a bid-readiness scorer; and our recruitment team can source, screen and shortlist candidates on your behalf.
               </p>
               <div className="mt-space-md max-w-3xl relative">
                 <div className="relative overflow-hidden rounded-[28px] border-2 border-dashed border-secondary/50 bg-gradient-to-br from-secondary-fixed via-secondary-fixed/60 to-surface-container-lowest px-space-md py-space-md sm:px-space-lg sm:py-space-md shadow-md">
@@ -114,6 +116,10 @@ export default async function Home() {
                 <Link href="/news" className="inline-flex items-center gap-space-xs px-6 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all shadow-sm">
                   <span className="material-symbols-outlined text-[20px]">newspaper</span>
                   <span>Read Economic News Wire</span>
+                </Link>
+                <Link href="/tenders" className="inline-flex items-center gap-space-xs px-6 py-3 rounded-xl bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all shadow-sm">
+                  <span className="material-symbols-outlined text-[20px]">gavel</span>
+                  <span>Browse {tenders.length}+ Tenders &amp; Bids</span>
                 </Link>
                 <PostJobTrigger className="inline-flex items-center gap-space-xs px-6 py-3 rounded-xl bg-secondary-fixed text-on-secondary-fixed font-label-md text-label-md hover:bg-secondary-fixed-dim transition-all shadow-sm cursor-pointer">
                   <span className="material-symbols-outlined text-[20px]">add_circle</span>
@@ -180,9 +186,10 @@ export default async function Home() {
         {/* SOCIAL PROOF & KEY METRICS BAR */}
         <section className="w-full bg-surface-container-lowest py-space-lg shadow-sm">
           <div className="max-w-[1440px] mx-auto px-margin">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-space-md">
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-space-md">
               {[
                 { value: `${jobs.length}+`, label: "Active job listings", icon: "work", bg: "bg-primary-fixed", color: "text-primary-container" },
+                { value: `${tenders.length}+`, label: "Open tenders & bids", icon: "gavel", bg: "bg-surface-container", color: "text-secondary" },
                 { value: `${channels}+`, label: "Synced Telegram & Gazettes", icon: "cell_tower", bg: "bg-surface-container", color: "text-secondary" },
                 { value: `${articles.length}+`, label: "News articles indexed", icon: "article", bg: "bg-secondary-fixed", color: "text-on-secondary-fixed-variant" },
                 { value: "Free", label: "No charge to job seekers", icon: "shield", bg: "bg-primary-fixed-dim/40", color: "text-primary" },
@@ -600,12 +607,13 @@ export default async function Home() {
               <h2 className="font-headline-lg text-headline-lg text-primary tracking-tight mt-1">Four services, one Ethiopian platform</h2>
               <p className="mt-space-xs font-body-md text-body-md text-on-surface-variant">Aggregated jobs and news stay free. Employers can hand us a vacancy to run end to end, and job seekers can get career support.</p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-lg">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-space-lg">
               {[
                 { n: "01", icon: "work", title: "Jobs Aggregation", body: "Vacancies collected from Ethiopian employers, job boards, Telegram channels and public announcements, with source links and verification labels.", href: "/jobs", cta: "Browse jobs" },
                 { n: "02", icon: "newspaper", title: "News Aggregation", body: "Ethiopian economic, policy and employment news from different publishers, attributed to the original source.", href: "/news", cta: "Read the news wire" },
                 { n: "03", icon: "groups", title: "Recruitment Services", body: "Managed hiring for employers: vacancy intake, publication, application collection, AI-assisted screening against your criteria and a human-reviewed shortlist.", href: "/services", cta: "See recruitment services" },
                 { n: "04", icon: "school", title: "Career Services", body: "CV writing, interview preparation and career support for graduates, career changers and returning professionals.", href: "/guides", cta: "Explore career guides" },
+                { n: "05", icon: "gavel", title: "Tenders & Bids", body: "Ethiopian government, NGO and institutional tenders, grants and investment incentives with deadlines, eligibility and a bid-readiness scorer.", href: "/tenders", cta: "Browse tenders" },
               ].map((c) => (
                 <div key={c.title} className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
                   <div>

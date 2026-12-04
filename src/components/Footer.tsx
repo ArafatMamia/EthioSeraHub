@@ -40,6 +40,8 @@ export default function Footer() {
             <li><Link href="/corrections" className="hover:text-primary transition-colors">Corrections</Link></li>
             <li><Link href="/guides" className="hover:text-primary transition-colors">Career Guides</Link></li>
             <li><Link href="/tools" className="hover:text-primary transition-colors">Free Tools</Link></li>
+            <li><Link href="/tenders" className="hover:text-primary transition-colors">Tenders &amp; Bids</Link></li>
+            <li><Link href="/bid-scorer" className="hover:text-primary transition-colors">Bid Readiness Scorer</Link></li>
             <li><Link href="/insights" className="hover:text-primary transition-colors">Research &amp; Insights</Link></li>
             <li><Link href="/about" className="hover:text-primary transition-colors">{t.footer.about}</Link></li>
             <li><Link href="/contact" className="hover:text-primary transition-colors">{t.footer.contact}</Link></li>

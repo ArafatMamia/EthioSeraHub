@@ -17,10 +17,11 @@ export default function Header() {
   const nav: { href: string; label: string }[] = [
     { href: "/", label: t.nav.home },
     { href: "/jobs", label: t.nav.jobs },
+    { href: "/tenders", label: "Tenders & Bids" },
     { href: "/services", label: "Services" },
     { href: "/news", label: t.nav.news },
-    { href: "/sources", label: t.nav.sources },
     { href: "/tools", label: "Free Tools" },
+    { href: "/sources", label: t.nav.sources },
     { href: "/alerts", label: t.nav.alerts },
     { href: "/saved", label: t.nav.saved },
   ];

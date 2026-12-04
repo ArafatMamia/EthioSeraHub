@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import type { SourceConfig } from "@/lib/aggregator/types";
 import type { Article } from "@/data/news";
+import { TENDER_SOURCE_GROUPS } from "@/data/tender-sources";
 
 const FOLLOW_KEY = "ethiohub:followed-sources:v3";
 const LEGACY_FOLLOW_KEY = "ethiohub:followed-sources";
@@ -386,6 +387,55 @@ export default function SourcesClient({ sources, articles }: { sources: SourceCo
               </div>
             </main>
           </div>
+
+          {/* Verified tender sources */}
+          <section className="mt-space-lg flex flex-col gap-space-md">
+            <div className="flex flex-col gap-1">
+              <h2 className="font-headline-md text-headline-md text-on-surface font-extrabold">Verified Tender Source Directory</h2>
+              <p className="font-body-md text-body-md text-on-surface-variant leading-relaxed max-w-3xl">
+                Curated procurement sources (e-GP, PPA, PPS, MoF, public enterprises, UN/international orgs, regional governments). Many do not expose RSS — browse their official pages directly. All links open in a new tab.
+              </p>
+            </div>
+            <div className="flex flex-col gap-space-md">
+              {TENDER_SOURCE_GROUPS.map((g) => (
+                <div key={g.title} className="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+                  <div className="flex flex-col gap-1">
+                    <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">{g.title}</h3>
+                    {g.description && <p className="text-[12px] text-on-surface-variant leading-relaxed">{g.description}</p>}
+                  </div>
+                  <div className="flex flex-col gap-space-xs">
+                    {g.items.map((it) => (
+                      <div key={it.name + it.url} className="channel-card p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-all group flex items-center justify-between gap-space-xs">
+                        <div className="flex items-center gap-space-sm min-w-0">
+                          <div className="relative w-10 h-10 rounded-full overflow-hidden bg-primary-container text-on-primary flex items-center justify-center font-bold flex-shrink-0 text-xs">
+                            WEB
+                            <span className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-surface-container-lowest ${it.priority === "high" ? "bg-secondary-container" : "bg-primary-fixed-dim"}`} />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1">
+                              <span className="font-label-md text-label-md text-on-surface font-bold truncate">{it.name}</span>
+                              {it.priority === "high" && <span className="material-symbols-outlined text-secondary text-[14px]" title="Verified">verified</span>}
+                            </div>
+                            <div className="font-body-sm text-body-sm text-on-surface-variant truncate">
+                              {it.note || "Verified procurement source"} • {it.priority === "high" ? "high priority" : "medium priority"}
+                            </div>
+                          </div>
+                        </div>
+                        <a
+                          href={it.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="follow-btn px-space-sm py-1 rounded-full font-label-sm text-label-sm font-semibold shadow-xs hover:bg-surface-container transition-all whitespace-nowrap bg-primary-container text-on-primary inline-flex items-center gap-1"
+                        >
+                          Open <span className="material-symbols-outlined text-[14px]">open_in_new</span>
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
       </main>
     </div>

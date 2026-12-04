@@ -49,8 +49,8 @@ export default function ContactPage() {
         </li>
         <li>
           <strong>Email:</strong>{" "}
-          <a href="mailto:contact@ethioserahub.com" className="text-primary hover:underline">
-            contact@ethioserahub.com
+          <a href="mailto:arafmamia@gmail.com" className="text-primary hover:underline">
+            arafmamia@gmail.com
           </a>
         </li>
         <li>
