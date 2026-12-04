@@ -29,6 +29,8 @@ export default function ContactPage() {
       <ul className="list-disc pl-6 mb-6 space-y-1" style={{ color: "var(--muted)" }}>
         <li>Reporting incorrect or outdated job listings.</li>
         <li>Submitting jobs and new opportunities.</li>
+        <li>Recruitment services for employers, including vacancy intake and shortlists.</li>
+        <li>CV writing, interview preparation and career support.</li>
         <li>Reporting broken links or source information.</li>
         <li>Scholarship, internship and tender announcements.</li>
         <li>News and information corrections.</li>

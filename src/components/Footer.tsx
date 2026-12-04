@@ -19,6 +19,9 @@ export default function Footer() {
           <div className="font-semibold mb-2">{t.footer.explore}</div>
           <ul className="space-y-1 text-sm" style={{ color: "var(--muted)" }}>
             <li><Link href="/jobs" className="hover:text-primary transition-colors">{t.footer.jobs}</Link></li>
+            <li><Link href="/services" className="hover:text-primary transition-colors">Services</Link></li>
+            <li><Link href="/services" className="hover:text-primary transition-colors">Recruitment Services</Link></li>
+            <li><Link href="/guides" className="hover:text-primary transition-colors">Career Services</Link></li>
             <li><Link href="/news" className="hover:text-primary transition-colors">{t.footer.news}</Link></li>
             <li><Link href="/saved" className="hover:text-primary transition-colors">{t.footer.saved}</Link></li>
             <li><Link href="/sources" className="hover:text-primary transition-colors">{t.footer.sources}</Link></li>

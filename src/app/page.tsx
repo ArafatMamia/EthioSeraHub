@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import PostJobTrigger from "@/components/PostJobTrigger";
 import { getAllJobs, getArticles } from "@/lib/store";
 import { jobEmployer, jobSourceLabel, jobSummary, type Job } from "@/data/jobs";
 
@@ -75,11 +76,11 @@ export default async function Home() {
             </div>
             <div className="max-w-4xl mb-space-lg">
               <h1 className="font-headline-xl text-headline-xl text-primary tracking-tight">
-                Ethiopia’s Pulse for Jobs, Tenders &amp; Breaking News
+                Ethiopia’s Pulse for Jobs &amp; Breaking News
               </h1>
               <div className="mt-space-xs font-headline-sm text-headline-sm text-secondary font-semibold">የሥራና የዜና መረጃዎች በአንድ ቦታ</div>
               <p className="mt-space-md font-body-lg text-body-lg text-on-surface-variant max-w-3xl">
-                Never miss an opportunity or market shift. We aggregate public job vacancies, tenders and news from Ethiopian employers, organisations and broadcast channels into one searchable platform, with source links and fee warnings.
+                EthioSeraHub is an Ethiopia-focused jobs and news desk, not a firehose of forwarded messages. Every listing names the publisher it came from and carries a source-verification label, postings that ask applicants for fees are flagged or removed, and direct submissions are reviewed before they go live. Employers who would rather hand over the work can have a vacancy run end to end — screening and shortlist included — with the hiring decision staying with them.
               </p>
               <div className="mt-space-md max-w-3xl relative">
                 <div className="relative overflow-hidden rounded-[28px] border-2 border-dashed border-secondary/50 bg-gradient-to-br from-secondary-fixed via-secondary-fixed/60 to-surface-container-lowest px-space-md py-space-md sm:px-space-lg sm:py-space-md shadow-md">
@@ -114,10 +115,10 @@ export default async function Home() {
                   <span className="material-symbols-outlined text-[20px]">newspaper</span>
                   <span>Read Economic News Wire</span>
                 </Link>
-                <Link href="/submit" className="inline-flex items-center gap-space-xs px-6 py-3 rounded-xl bg-secondary-fixed text-on-secondary-fixed font-label-md text-label-md hover:bg-secondary-fixed-dim transition-all shadow-sm">
+                <PostJobTrigger className="inline-flex items-center gap-space-xs px-6 py-3 rounded-xl bg-secondary-fixed text-on-secondary-fixed font-label-md text-label-md hover:bg-secondary-fixed-dim transition-all shadow-sm cursor-pointer">
                   <span className="material-symbols-outlined text-[20px]">add_circle</span>
                   <span>Post a Job — Free</span>
-                </Link>
+                </PostJobTrigger>
                 <Link href="/alerts" className="inline-flex items-center gap-1 font-label-md text-label-md text-secondary hover:underline pl-space-xs py-2">
                   <span>or Connect Telegram Bot (@EthioSeraHubBot)</span>
                   <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -130,7 +131,7 @@ export default async function Home() {
                   <span className="material-symbols-outlined text-outline mr-space-xs text-[20px]">search</span>
                   <div className="flex flex-col w-full min-w-0">
                     <label className="text-[10px] uppercase font-bold text-outline tracking-wider font-label-sm">Keywords</label>
-                    <input className="w-full bg-transparent border-0 outline-none text-on-surface placeholder:text-outline font-body-md text-body-md" placeholder="e.g. Software Engineer, Banking, CBE, Tender..." type="text" />
+                    <input className="w-full bg-transparent border-0 outline-none text-on-surface placeholder:text-outline font-body-md text-body-md" placeholder="e.g. Software Engineer, Banking, CBE..." type="text" />
                   </div>
                 </div>
                 <div className="md:col-span-3 flex items-center bg-surface-container-low px-space-md py-space-xs rounded-lg">
@@ -155,7 +156,6 @@ export default async function Home() {
                     <select className="w-full bg-transparent border-0 outline-none text-on-surface font-body-md text-body-md cursor-pointer">
                       <option value="jobs">All Jobs</option>
                       <option value="news">Policy &amp; News</option>
-                      <option value="tenders">Public Tenders</option>
                       <option value="internships">Graduate Trainee</option>
                     </select>
                   </div>
@@ -450,10 +450,10 @@ export default async function Home() {
                 </div>
               </div>
               <div className="lg:col-span-5 flex flex-col gap-space-sm">
-                <Link href="/submit" className="inline-flex items-center justify-center gap-space-xs px-6 py-3.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container transition-all shadow-md">
+                <PostJobTrigger className="inline-flex items-center justify-center gap-space-xs px-6 py-3.5 rounded-xl bg-primary text-on-primary font-label-md text-label-md font-bold hover:bg-primary-container transition-all shadow-md cursor-pointer">
                   <span className="material-symbols-outlined text-[20px]">post_add</span>
                   <span>Post a Job — Free</span>
-                </Link>
+                </PostJobTrigger>
                 <Link href="/jobs" className="inline-flex items-center justify-center gap-space-xs px-6 py-3 rounded-xl bg-surface-container-low text-on-surface font-label-md text-label-md font-semibold hover:bg-surface-container transition-colors">
                   <span className="material-symbols-outlined text-[18px]">work</span>
                   <span>Browse open roles</span>
@@ -479,7 +479,7 @@ export default async function Home() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-md mt-space-lg">
                     {[
                       { icon: "notifications_active", title: "Instant Sub-City Matching", body: "Filter Bole, Kazanchis, Hawassa, or Remote listings only." },
-                      { icon: "wb_sunny", title: "8:00 AM Morning Digest", body: "Concise briefing of newly opened tenders and bank recruitments." },
+                      { icon: "wb_sunny", title: "8:00 AM Morning Digest", body: "Concise briefing of new vacancies and bank recruitments." },
                       { icon: "payments", title: "Salary Band Filters", body: "Set minimum thresholds in ETB or UN pay grades." },
                       { icon: "lock", title: "Zero Privacy Leak", body: "No phone number sharing required; strictly bot-driven." },
                     ].map((f) => (
@@ -592,22 +592,29 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* THREE CONTENT SOURCES */}
+        {/* FOUR SERVICES */}
         <section className="w-full py-space-xl bg-surface-container-low">
           <div className="max-w-[1440px] mx-auto px-margin">
             <div className="text-center max-w-2xl mx-auto mb-space-xl">
-              <span className="font-label-sm text-label-sm text-secondary uppercase font-bold tracking-widest">Content sources</span>
-              <h2 className="font-headline-lg text-headline-lg text-primary tracking-tight mt-1">Three ways EthioSeraHub creates value</h2>
-              <p className="mt-space-xs font-body-md text-body-md text-on-surface-variant">We combine direct submissions, attributed aggregation and original research instead of relying on a single feed.</p>
+              <span className="font-label-sm text-label-sm text-secondary uppercase font-bold tracking-widest">What we do</span>
+              <h2 className="font-headline-lg text-headline-lg text-primary tracking-tight mt-1">Four services, one Ethiopian platform</h2>
+              <p className="mt-space-xs font-body-md text-body-md text-on-surface-variant">Aggregated jobs and news stay free. Employers can hand us a vacancy to run end to end, and job seekers can get career support.</p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-space-lg">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-lg">
               {[
-                { title: "Direct employer submissions", body: "Employers and recruiters post vacancies directly and freely. Submissions are reviewed before publication and labelled by origin and verification status.", href: "/submit", cta: "Post a job — free" },
-                { title: "Aggregated opportunities", body: "Jobs are collected from Telegram channels, company websites and other job platforms. Every listing names its source and links to the original post.", href: "/jobs", cta: "Browse jobs" },
-                { title: "Original intelligence and research", body: "We publish job market reports, salary insights, career guides and employment trends based on the data behind the platform.", href: "/insights", cta: "View insights" },
+                { n: "01", icon: "work", title: "Jobs Aggregation", body: "Vacancies collected from Ethiopian employers, job boards, Telegram channels and public announcements, with source links and verification labels.", href: "/jobs", cta: "Browse jobs" },
+                { n: "02", icon: "newspaper", title: "News Aggregation", body: "Ethiopian economic, policy and employment news from different publishers, attributed to the original source.", href: "/news", cta: "Read the news wire" },
+                { n: "03", icon: "groups", title: "Recruitment Services", body: "Managed hiring for employers: vacancy intake, publication, application collection, AI-assisted screening against your criteria and a human-reviewed shortlist.", href: "/services", cta: "See recruitment services" },
+                { n: "04", icon: "school", title: "Career Services", body: "CV writing, interview preparation and career support for graduates, career changers and returning professionals.", href: "/guides", cta: "Explore career guides" },
               ].map((c) => (
                 <div key={c.title} className="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
                   <div>
+                    <div className="flex items-center justify-between mb-space-sm">
+                      <div className="h-10 w-10 rounded-full bg-surface-container flex items-center justify-center text-primary">
+                        <span className="material-symbols-outlined text-[20px]">{c.icon}</span>
+                      </div>
+                      <span className="font-label-sm text-label-sm font-bold text-outline">{c.n}</span>
+                    </div>
                     <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold mb-space-xs">{c.title}</h3>
                     <p className="font-body-md text-body-md text-on-surface-variant">{c.body}</p>
                   </div>
@@ -617,6 +624,10 @@ export default async function Home() {
                 </div>
               ))}
             </div>
+            <p className="mt-space-lg text-center font-body-sm text-body-sm text-on-surface-variant">
+              The public job feed and news wire stay free. Recruitment and career services are separate engagements, with scope and any fees agreed in writing first.{" "}
+              <Link href="/services" className="text-primary font-semibold hover:underline">Learn about recruitment services →</Link>
+            </p>
           </div>
         </section>
 
@@ -632,7 +643,7 @@ export default async function Home() {
                   <span>Ethiopian Civic Hub</span>
                 </div>
                 <h2 className="font-headline-xl text-headline-xl font-extrabold text-on-primary tracking-tight">Ready to stay ahead in Ethiopia’s job market and economy?</h2>
-                <p className="mt-space-md font-body-lg text-body-lg text-on-primary-container max-w-2xl mx-auto">Join Ethiopians using EthioSeraHub every day to land verified careers, monitor public tenders, and track national policy developments.</p>
+                <p className="mt-space-md font-body-lg text-body-lg text-on-primary-container max-w-2xl mx-auto">Join Ethiopians using EthioSeraHub every day to land verified careers, follow hiring news, and track national policy developments.</p>
                 <div className="mt-space-xl flex flex-wrap items-center justify-center gap-space-md">
                   <Link href="/jobs" className="inline-flex items-center gap-space-xs px-8 py-3.5 rounded-xl bg-primary-fixed text-on-primary-fixed font-label-md text-label-md font-bold hover:bg-white transition-all shadow-md">
                     <span className="material-symbols-outlined text-[20px]">search</span>

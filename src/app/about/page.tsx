@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: "About EthioSeraHub: an Ethiopia-focused opportunities and intelligence platform that aggregates, attributes and explains jobs, tenders, scholarships and news.",
+  description: "About EthioSeraHub: an Ethiopia-focused jobs and news aggregator that also provides employer recruitment services with AI-assisted screening and career support for job seekers.",
   alternates: { canonical: "/about" },
 };
 
@@ -39,6 +39,29 @@ export default function AboutPage() {
         <li>Important news and updates.</li>
       </ul>
 
+      <h2 className="text-xl font-semibold mt-6 mb-2">What EthioSeraHub does</h2>
+      <p className="mb-2" style={{ color: "var(--muted)" }}>
+        Our work is organised into four services:
+      </p>
+      <ol className="list-decimal pl-6 mb-6 space-y-2" style={{ color: "var(--muted)" }}>
+        <li>
+          <strong>Jobs aggregation.</strong> We collect and organise job vacancies from different Ethiopian sources, with source attribution and verification labels.
+        </li>
+        <li>
+          <strong>News aggregation.</strong> We aggregate Ethiopian news from different publishers and sources, linking each item to its original publisher.
+        </li>
+        <li>
+          <strong>Recruitment services.</strong> Companies submit vacancies; EthioSeraHub collects applications, uses AI-assisted screening against the employer's criteria, and provides a human-reviewed shortlist. The employer makes the final hiring decision.
+        </li>
+        <li>
+          <strong>Career services.</strong> CV writing, interview preparation and career support for job seekers, including graduates and career changers.
+        </li>
+      </ol>
+      <p className="mb-6" style={{ color: "var(--muted)" }}>
+        The public job feed and news wire remain free to browse. Recruitment and career services are separate engagements; scope, timeline and any fees are agreed in writing before work starts. See the{" "}
+        <Link href="/services" className="text-primary hover:underline">Services page</Link> for details.
+      </p>
+
       <h2 className="text-xl font-semibold mt-6 mb-2">Our Mission</h2>
       <p className="mb-6" style={{ color: "var(--muted)" }}>
         Our mission is to improve access to jobs, opportunities and important information by organizing scattered online information into one accessible platform.
@@ -64,7 +87,7 @@ export default function AboutPage() {
         EthioSeraHub is a product of <strong>EthioLabs</strong>, an independent digital product company building useful and accessible technology experiences.
       </p>
 
-      <h2 className="text-xl font-semibold mt-6 mb-2">Three content sources</h2>
+      <h2 className="text-xl font-semibold mt-6 mb-2">How content is created</h2>
       <ul className="list-disc pl-6 mb-6 space-y-1" style={{ color: "var(--muted)" }}>
         <li><strong>Direct employer submissions.</strong> Employers and recruiters post vacancies directly and freely. Submissions are reviewed before publication and labelled by origin and verification status.</li>
         <li><strong>Aggregated opportunities.</strong> Jobs are collected from Telegram channels, company websites and other job platforms, with every source attributed and linked to the original listing.</li>

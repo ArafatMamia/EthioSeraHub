@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     default: "EthioSeraHub — Ethiopia's Opportunities & Intelligence Platform",
     template: "%s — EthioSeraHub",
   },
-  description: "EthioSeraHub aggregates, attributes and explains Ethiopian job vacancies, tenders, scholarships and news, with source links and a published verification policy.",
+  description: "EthioSeraHub gathers, verifies and explains Ethiopian job vacancies, scholarships and news, with source attribution and a published verification policy.",
   manifest: "/manifest.json",
   openGraph: {
     siteName: "EthioSeraHub",
@@ -43,7 +43,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "@type": "Organization",
               name: "EthioSeraHub",
               url: "https://ethioserahub.netlify.app",
-              description: "Ethiopia's opportunities and intelligence platform: jobs, tenders, scholarships and news, with source attribution and a published verification policy.",
+              description: "Ethiopia's jobs and news desk: verified vacancies, scholarships and breaking news, with source attribution and a published verification policy.",
               parentOrganization: { "@type": "Organization", name: "EthioLabs" },
             }),
           }}
