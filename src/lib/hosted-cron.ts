@@ -1,4 +1,5 @@
 import type { Job } from "@/data/jobs";
+import { jobSummary, jobSourceLabel, jobEmployer } from "@/data/jobs";
 import { enabledSources } from "@/lib/sources";
 import { normalizeJob } from "@/lib/aggregator/normalize";
 import { dedupJobs } from "@/lib/aggregator/dedup";
@@ -129,17 +130,29 @@ async function readState(): Promise<AggregationState> {
 
 function base(origin?: string): string {
   const configured = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "");
-  return configured || (origin || "").trim().replace(/\/+$/, "") || "https://ethioserahub.com";
+  return configured || (origin || "").trim().replace(/\/+$/, "") || "https://ethiosera.hulumhub.com.et";
 }
 
 /** One Telegram post per new job, so the group mirrors the site feed. */
 function jobMessage(job: Job, site: string): string {
-  const lines = [`💼 <b>${escapeHtml(job.title)}</b>`];
-  const meta = [job.organization, job.location].filter(Boolean).join(" · ");
-  if (meta) lines.push(escapeHtml(meta));
-  if (job.salary) lines.push(`💰 ${escapeHtml(job.salary)}`);
-  if (job.deadline) lines.push(`🗓 Apply before ${escapeHtml(job.deadline)}`);
-  lines.push(`<a href="${site}/jobs/${encodeURIComponent(job.id)}">View details</a>`);
+  const employer = jobEmployer(job);
+  const src = jobSourceLabel(job);
+  const lines: string[] = [];
+  lines.push(`Job Title: ${escapeHtml(job.title)}`, "");
+  if (job.employmentType) lines.push(`Job Type: ${escapeHtml(job.employmentType)}`, "");
+  if (job.location) lines.push(`Work Location: ${escapeHtml(job.location)}`, "");
+  lines.push(`Applicants Needed: Not specified`, "");
+  lines.push(`Salary/Compensation: ${escapeHtml(job.salary || "Not specified")}`, "");
+  if (job.deadline) lines.push(`Deadline: ${escapeHtml(job.deadline)}`, "");
+  const summary = jobSummary(job);
+  lines.push("Description:", escapeHtml((summary || job.title).slice(0, 500)));
+  if (job.applicationLink) lines.push("", `Apply: ${escapeHtml(job.applicationLink)} (source: ${escapeHtml(src || "EthioSeraHub")})`);
+  lines.push("", "__________________", "");
+  if (employer || src) lines.push(escapeHtml(employer || src));
+  if (job.verified) lines.push("Verified Company ✅");
+  lines.push("", "__________________", "");
+  lines.push(`From: https://ethiosera.hulumhub.com.et`);
+  lines.push("", `<a href="${site}/jobs/${encodeURIComponent(job.id)}">View details</a>`);
   return lines.join("\n");
 }
 

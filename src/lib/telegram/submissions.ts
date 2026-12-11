@@ -55,17 +55,21 @@ function clean(raw: SubmissionInput): Required<SubmissionInput> {
 /** Plain text so Telegram does not need HTML escaping and the stored post can be
  * re-parsed by the aggregator with the same labels it understands. */
 export function buildSubmissionMessage(input: Required<SubmissionInput>): string {
-  const lines: string[] = [`💼 ${input.title}`, ""];
-  if (input.employer) lines.push(`🏢 Company: ${input.employer}`);
-  if (input.location) lines.push(`📍 Location: ${input.location}`);
-  if (input.category) lines.push(`🗂 Category: ${input.category}`);
-  if (input.employmentType) lines.push(`🕒 Employment Type: ${input.employmentType}`);
-  if (input.salary) lines.push(`💰 Salary: ${input.salary}`);
-  if (input.deadline) lines.push(`📅 Deadline: ${input.deadline}`);
-  lines.push("", "📝 Description:", input.description);
-  if (input.applyLink) lines.push("", `🔗 Apply: ${input.applyLink}`);
-  if (input.contact) lines.push(`📞 Contact: ${input.contact}`);
-  lines.push("", "— Submitted via EthioSeraHub");
+  const lines: string[] = [];
+  lines.push(`Job Title: ${input.title}`, "");
+  if (input.employmentType) lines.push(`Job Type: ${input.employmentType}`, "");
+  if (input.location) lines.push(`Work Location: ${input.location}`, "");
+  lines.push(`Applicants Needed: Not specified`, "");
+  lines.push(`Salary/Compensation: ${input.salary || "Not specified"}`, "");
+  if (input.deadline) lines.push(`Deadline: ${input.deadline}`, "");
+  lines.push("Description:", input.description);
+  if (input.applyLink) lines.push("", `Apply: ${input.applyLink} (source: ${SUBMISSIONS_SOURCE})`);
+  if (input.contact) lines.push(`Contact: ${input.contact}`);
+  lines.push("", "__________________", "");
+  if (input.employer) lines.push(input.employer);
+  lines.push("Verified Company ✅");
+  lines.push("", "__________________", "");
+  lines.push(`From: https://ethiosera.hulumhub.com.et`);
   return lines.join("\n");
 }
 

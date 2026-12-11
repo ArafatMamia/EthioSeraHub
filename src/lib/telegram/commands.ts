@@ -1,6 +1,6 @@
 import { escapeHtml, sendMessage } from "./api";
 import { activeJobs, getArticles, getJobs } from "@/lib/store";
-import { countdownLabel, jobEmployer, type Job } from "@/data/jobs";
+import { countdownLabel, jobEmployer, jobSummary, jobSourceLabel, type Job } from "@/data/jobs";
 import type { Article } from "@/data/news";
 import { deactivateSubscriber, subscriberCount, upsertSubscriber } from "./subscribers";
 import { rememberGroupChat } from "./group";
@@ -9,7 +9,7 @@ import { rememberGroupChat } from "./group";
 export function siteBase(origin?: string): string {
   const configured = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "");
   const base = configured || (origin || "").trim().replace(/\/+$/, "");
-  return base || "https://ethioserahub.com";
+  return base || "https://ethiosera.hulumhub.com.et";
 }
 
 export function formatJobLines(jobs: Job[], base: string, count = 6): string {
@@ -20,6 +20,14 @@ export function formatJobLines(jobs: Job[], base: string, count = 6): string {
       const meta = [employer, job.location].filter(Boolean).join(" · ");
       const left = countdownLabel(job.deadline);
       const lines = [`<b>${i + 1}. ${escapeHtml(job.title)}</b>`, escapeHtml(meta)];
+      const summary = jobSummary(job);
+      if (summary) lines.push(escapeHtml(summary.slice(0, 200)));
+      const details: string[] = [];
+      if (job.salary) details.push(`Salary: ${job.salary}`);
+      if (job.deadline) details.push(`Deadline: ${job.deadline}`);
+      const src = jobSourceLabel(job);
+      if (src) details.push(`Source: ${src}`);
+      if (details.length) lines.push(details.map((d) => escapeHtml(d)).join(" · "));
       if (left && left !== "Deadline passed") lines.push(`⏳ ${left} left`);
       lines.push(`<a href="${base}/jobs/${encodeURIComponent(job.id)}">View details</a>`);
       return lines.join("\n");

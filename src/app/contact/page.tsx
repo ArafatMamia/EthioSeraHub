@@ -43,8 +43,8 @@ export default function ContactPage() {
       <ul className="space-y-2 mb-6" style={{ color: "var(--muted)" }}>
         <li>
           <strong>Website:</strong>{" "}
-          <a href="https://ethioserahub.netlify.app" className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">
-            ethioserahub.netlify.app
+          <a href="https://ethiosera.hulumhub.com.et" className="text-primary hover:underline" target="_blank" rel="noopener noreferrer">
+            ethiosera.hulumhub.com.et
           </a>
         </li>
         <li>

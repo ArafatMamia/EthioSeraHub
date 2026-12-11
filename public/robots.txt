@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /saved
 Disallow: /search
 
-Sitemap: https://ethioserahub.netlify.app/sitemap.xml
+Sitemap: https://ethiosera.hulumhub.com.et/sitemap.xml

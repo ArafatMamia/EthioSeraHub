@@ -10,7 +10,7 @@ import ThemeProvider from "@/components/ThemeProvider";
 import ThemeScript from "@/components/ThemeScript";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ethioserahub.netlify.app"),
+  metadataBase: new URL("https://ethiosera.hulumhub.com.et"),
   title: {
     default: "EthioSeraHub — Ethiopia's Opportunities & Intelligence Platform",
     template: "%s — EthioSeraHub",
@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "@context": "https://schema.org",
               "@type": "Organization",
               name: "EthioSeraHub",
-              url: "https://ethioserahub.netlify.app",
+              url: "https://ethiosera.hulumhub.com.et",
               description: "Ethiopia's jobs and news desk: verified vacancies, scholarships and breaking news, with source attribution and a published verification policy.",
               parentOrganization: { "@type": "Organization", name: "EthioLabs" },
             }),
