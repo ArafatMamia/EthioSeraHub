@@ -68,7 +68,6 @@ export function buildSubmissionMessage(input: Required<SubmissionInput>): string
   if (input.employer) lines.push(input.employer);
   lines.push("Verified Company ✅");
   lines.push("", "__________________", "");
-  lines.push(`From: https://ethiosera.hulumhub.com.et`);
   return lines.join("\n");
 }
 
@@ -124,12 +123,24 @@ export async function submitJob(raw: SubmissionInput): Promise<{ messageId: numb
   }
 
   const messageId = Number(sent?.message_id) || Date.now();
+  const jobUrl = `https://ethiosera.hulumhub.com.et/jobs/tg-jobs-submissions-${messageId}`;
+  const finalMessage = `${message}\n\nFrom: ${jobUrl}`;
+  try {
+    await tgApi("editMessageText", {
+      chat_id: chatId,
+      message_id: messageId,
+      text: finalMessage.slice(0, 4096),
+      link_preview_options: { is_disabled: true },
+    });
+  } catch {
+    /* best effort */
+  }
   appendPosts([
     {
       chat: String(chatId),
       messageId,
       date: Math.floor(Date.now() / 1000),
-      text: message,
+      text: finalMessage,
     },
   ]);
 

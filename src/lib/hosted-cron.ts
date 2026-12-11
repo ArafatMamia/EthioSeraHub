@@ -150,7 +150,7 @@ function jobMessage(job: Job, site: string): string {
   if (employer || src) lines.push(escapeHtml(employer || src));
   if (job.verified) lines.push("Verified Company ✅");
   lines.push("", "__________________", "");
-  lines.push(`From: https://ethiosera.hulumhub.com.et`);
+  lines.push(`From: ${site}/jobs/${encodeURIComponent(job.id)}`);
   lines.push("", `<a href="${site}/jobs/${encodeURIComponent(job.id)}">View details</a>`);
   return lines.join("\n");
 }
