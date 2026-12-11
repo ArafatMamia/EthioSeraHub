@@ -146,7 +146,6 @@ function jobMessage(job: Job, site: string): string {
   if (job.deadline) lines.push(`Deadline: ${escapeHtml(job.deadline)}`, "");
   const summary = jobSummary(job);
   lines.push("Description:", escapeHtml((summary || job.title).slice(0, 500)));
-  if (job.applicationLink) lines.push("", `Apply: ${escapeHtml(job.applicationLink)} (source: ${escapeHtml(src || "EthioSeraHub")})`);
   lines.push("", "__________________", "");
   if (employer || src) lines.push(escapeHtml(employer || src));
   if (job.verified) lines.push("Verified Company ✅");

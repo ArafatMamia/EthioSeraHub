@@ -63,7 +63,6 @@ export function buildSubmissionMessage(input: Required<SubmissionInput>): string
   lines.push(`Salary/Compensation: ${input.salary || "Not specified"}`, "");
   if (input.deadline) lines.push(`Deadline: ${input.deadline}`, "");
   lines.push("Description:", input.description);
-  if (input.applyLink) lines.push("", `Apply: ${input.applyLink} (source: ${SUBMISSIONS_SOURCE})`);
   if (input.contact) lines.push(`Contact: ${input.contact}`);
   lines.push("", "__________________", "");
   if (input.employer) lines.push(input.employer);
