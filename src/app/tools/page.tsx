@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/tools" },
 };
 
-const HULUM = "https://hulum-everthing.netlify.app";
+const HULUM = "https://hulumhub.com.et";
 
 type Tool = { name: string; description: string; url: string; icon: string };
 
