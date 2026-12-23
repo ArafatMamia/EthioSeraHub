@@ -8,8 +8,11 @@ import { rememberGroupChat } from "./group";
 /** Public origin used inside bot links. */
 export function siteBase(origin?: string): string {
   const configured = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "");
-  const base = configured || (origin || "").trim().replace(/\/+$/, "");
-  return base || "https://ethiosera.hulumhub.com.et";
+  if (configured) return configured;
+  const cleanOrigin = (origin || "").trim().replace(/\/+$/, "");
+  // Local dev links are useless in Telegram; always fall back to the live site.
+  if (cleanOrigin && !/^https?:\/\/(localhost|127\.0\.0\.1)(:|\)|$)/i.test(cleanOrigin)) return cleanOrigin;
+  return "https://ethiosera.hulumhub.com.et";
 }
 
 export function formatJobLines(jobs: Job[], base: string, count = 6): string {

@@ -2,7 +2,7 @@ import type { Job } from "@/data/jobs";
 import { jobSummary, jobSourceLabel, jobEmployer } from "@/data/jobs";
 import { enabledSources } from "@/lib/sources";
 import { normalizeJob } from "@/lib/aggregator/normalize";
-import { dedupJobs } from "@/lib/aggregator/dedup";
+import { dedupJobs, jobKey } from "@/lib/aggregator/dedup";
 import { pruneDeletedByWindow, jobMessageId, type MessageWindow } from "@/lib/aggregator/prune";
 import { manualAdapter } from "@/lib/aggregator/adapters/manual";
 import { rssAdapter } from "@/lib/aggregator/adapters/rss";
@@ -45,7 +45,6 @@ const LOCK_TTL_MS = 4 * 60 * 1000;
 const DEFAULT_BUDGET_MS = 7000;
 const SOURCE_TIMEOUT_MS = 8000;
 const SOURCE_ATTEMPTS = 2;
-const MAX_PUBLISH_PER_RUN = 5;
 const MAX_PUBLISHED_TRACKED = 1500;
 /** Telegram existence checks cost one API call each, so they rotate across runs. */
 const MAX_EXISTENCE_PROBES = 5;
@@ -61,6 +60,7 @@ export type AggregationState = {
   lastDurationMs?: number;
   lastError?: string;
   published: string[];
+  publishedKeys: string[];
   failures: Record<string, SourceFailure>;
   stats: { runs: number; failedRuns: number; jobsStored: number; jobsPublished: number };
 };
@@ -69,6 +69,7 @@ const EMPTY_STATE: AggregationState = {
   cursor: 0,
   probeCursor: 0,
   published: [],
+  publishedKeys: [],
   failures: {},
   stats: { runs: 0, failedRuns: 0, jobsStored: 0, jobsPublished: 0 },
 };
@@ -119,6 +120,7 @@ async function readState(): Promise<AggregationState> {
       lastDurationMs: stored.lastDurationMs,
       lastError: stored.lastError,
       published: Array.isArray(stored.published) ? stored.published : [],
+      publishedKeys: Array.isArray(stored.publishedKeys) ? stored.publishedKeys : [],
       failures: stored.failures && typeof stored.failures === "object" ? stored.failures : {},
       stats: { ...EMPTY_STATE.stats, ...(stored.stats || {}) },
     };
@@ -130,7 +132,11 @@ async function readState(): Promise<AggregationState> {
 
 function base(origin?: string): string {
   const configured = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "");
-  return configured || (origin || "").trim().replace(/\/+$/, "") || "https://ethiosera.hulumhub.com.et";
+  if (configured) return configured;
+  const cleanOrigin = (origin || "").trim().replace(/\/+$/, "");
+  // Telegram posts must never carry a localhost link: a phone cannot open it.
+  if (cleanOrigin && !/^https?:\/\/(localhost|127\.0\.0\.1)(:|\)|$)/i.test(cleanOrigin)) return cleanOrigin;
+  return "https://ethiosera.hulumhub.com.et";
 }
 
 /** One Telegram post per new job, so the group mirrors the site feed. */
@@ -360,11 +366,14 @@ export async function runHostedAggregation(options: {
       result.stored = live.length;
     }
 
-    // Publish only jobs the group has never seen, and only after they are stored.
+    // Publish every live job the group has never seen, and only after it is
+    // stored. Both the job id and a content key are tracked so the same
+    // vacancy is never posted twice, even when two sources give it two ids.
     const published = new Set(state.published);
-    const candidates = merged
-      .filter((j) => !existingIds.has(j.id) && !published.has(j.id) && !isGroupJob(j))
-      .slice(0, MAX_PUBLISH_PER_RUN);
+    const publishedKeys = new Set(state.publishedKeys);
+    const candidates = live.filter(
+      (j) => !published.has(j.id) && !publishedKeys.has(jobKey(j)) && !isGroupJob(j),
+    );
 
     const chat = groupChatId();
     // CRON_NO_PUBLISH=1 keeps the pipeline working while nothing is posted to
@@ -375,16 +384,36 @@ export async function runHostedAggregation(options: {
         result.publishError = !botConfigured() ? "TELEGRAM_BOT_TOKEN not set" : "TELEGRAM_GROUP_CHAT_ID not set";
       } else {
         const site = base(options.origin);
+        let stop = false;
         for (const job of candidates) {
-          try {
-            await sendMessage(chat, jobMessage(job, site));
-            published.add(job.id);
-            result.published++;
-          } catch (err) {
-            result.publishError = (err as Error).message;
-            console.warn(`[cron] could not publish ${job.id}: ${(err as Error).message}`);
+          // Leave room for the state write. Anything left is posted next run.
+          if (Date.now() - startedAt > budgetMs - 1500) {
+            result.deadlineHit = true;
             break;
           }
+          const key = jobKey(job);
+          for (let attempt = 0; !stop; ) {
+            try {
+              await sendMessage(chat, jobMessage(job, site));
+              published.add(job.id);
+              publishedKeys.add(key);
+              result.published++;
+              break;
+            } catch (err) {
+              const msg = (err as Error).message || "";
+              const retry = msg.match(/retry after (\d+)/i);
+              if (retry && attempt < 3) {
+                await sleep((Number(retry[1]) + 1) * 1000);
+                attempt++;
+                continue;
+              }
+              result.publishError = msg;
+              console.warn(`[cron] could not publish ${job.id}: ${msg}`);
+              stop = true;
+              break;
+            }
+          }
+          if (stop) break;
         }
       }
     } else if (candidates.length) {
@@ -399,6 +428,7 @@ export async function runHostedAggregation(options: {
     state.lastDurationMs = Date.now() - startedAt;
     state.lastError = undefined;
     state.published = [...published].slice(-MAX_PUBLISHED_TRACKED);
+    state.publishedKeys = [...publishedKeys].slice(-MAX_PUBLISHED_TRACKED);
     state.stats.runs += 1;
     state.stats.jobsStored += dryRun ? 0 : result.stored;
     state.stats.jobsPublished += dryRun ? 0 : result.published;

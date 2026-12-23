@@ -18,6 +18,18 @@ function stripHtml(s: string): string {
   return htmlToText(s, decodeEntities);
 }
 
+/** Deterministic short id so the same feed item keeps the same job id across
+ * runs. A time-based id made every aggregation look like a brand new job:
+ * it reposted duplicates to Telegram and broke already-published job links. */
+function stableKey(parts: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < parts.length; i++) {
+    h ^= parts.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+
 function decodeEntities(s: string): string {
   const named: Record<string, string> = {
     amp: "&",
@@ -81,7 +93,7 @@ export const rssAdapter: SourceAdapter = {
         const desc = stripHtml(getTag(it, "description") || getTag(it, "summary") || getTag(it, "content"));
         const pub = getTag(it, "pubDate") || getTag(it, "published") || getTag(it, "updated");
         return {
-          id: `${source.id}-${i}-${Date.now()}`,
+          id: `${source.id}-${stableKey(link || title || String(i))}`,
           title,
           organization: extractEmployer(desc),
           description: desc ? desc.slice(0, 1500) : undefined,
@@ -114,7 +126,7 @@ export const rssAdapter: SourceAdapter = {
       const summary = stripHtml(getTag(it, "description") || getTag(it, "summary") || getTag(it, "content"));
       const pub = getTag(it, "pubDate") || getTag(it, "published") || getTag(it, "updated");
       return {
-        id: `${source.id}-${i}-${Date.now()}`,
+        id: `${source.id}-${stableKey(link || headline || String(i))}`,
         headline,
         summary,
         publisher: source.name,
