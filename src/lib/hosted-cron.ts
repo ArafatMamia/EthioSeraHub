@@ -376,9 +376,14 @@ export async function runHostedAggregation(options: {
     );
 
     const chat = groupChatId();
+    // Never post to Telegram from a local dev run: those jobs live in the local
+    // .data store and their links would 404 on the public site. Only the
+    // deployed site (origin is not localhost) publishes, unless overridden.
+    const localRun = /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(options.origin || "");
+    const allowLocalPublish = process.env.CRON_ALLOW_LOCAL_PUBLISH === "1";
     // CRON_NO_PUBLISH=1 keeps the pipeline working while nothing is posted to
     // the group — useful when testing the feed, or pausing outbound messages.
-    const publishingDisabled = process.env.CRON_NO_PUBLISH === "1";
+    const publishingDisabled = process.env.CRON_NO_PUBLISH === "1" || (localRun && !allowLocalPublish);
     if (candidates.length && !dryRun && !publishingDisabled) {
       if (!botConfigured() || !chat) {
         result.publishError = !botConfigured() ? "TELEGRAM_BOT_TOKEN not set" : "TELEGRAM_GROUP_CHAT_ID not set";
