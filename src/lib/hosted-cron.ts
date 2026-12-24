@@ -48,9 +48,13 @@ const SOURCE_ATTEMPTS = 2;
 const MAX_PUBLISHED_TRACKED = 5000;
 /** Telegram existence checks cost one API call each, so they rotate across runs. */
 const MAX_EXISTENCE_PROBES = 5;
-/** Posting runs before the source sweep, so source fetching can never starve it. */
+/** Posting runs before the source sweep, so source fetching can never starve it.
+ * New jobs found in the same run are posted again right after the site is
+ * updated, so the group gets them at the same time as the website. */
 const PUBLISH_MAX_PER_RUN = 10;
 const PUBLISH_EARLY_MS = 3500;
+const PUBLISH_LATE_MS = 5000;
+const PUBLISH_LATE_DEADLINE_MS = 18000;
 /** Time kept for persisting jobs and state at the end of a run. */
 const RUN_WRITE_RESERVE_MS = 1500;
 const GROUP_SOURCE_NAME = "EthioSeraHub Submissions";
@@ -487,6 +491,20 @@ export async function runHostedAggregation(options: {
       result.stored = await writeHostedJobs(liveForStore);
     } else {
       result.stored = live.length;
+    }
+
+    // The site is updated now. Post what is still unseen from this run right
+    // away, so Telegram and the website get the new jobs together.
+    const lateCandidates = activeJobs(liveForStore)
+      .filter((j) => !isGroupJob(j) && !published.has(j.id) && !publishedKeys.has(jobKey(j)))
+      .sort((a, b) => recency(b) - recency(a));
+
+    if (dryRun) {
+      const slots = Math.max(0, PUBLISH_MAX_PER_RUN - result.published);
+      result.published += Math.min(lateCandidates.length, slots);
+    } else if (!publishingDisabled && lateCandidates.length) {
+      const lateUntil = Math.min(Date.now() + PUBLISH_LATE_MS, startedAt + PUBLISH_LATE_DEADLINE_MS);
+      if (Date.now() < lateUntil) await publishPending(lateCandidates, lateUntil);
     }
 
     state.cursor = result.cursor;
