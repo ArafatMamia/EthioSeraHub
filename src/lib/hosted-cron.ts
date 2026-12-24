@@ -22,7 +22,7 @@ import { submissionExists } from "@/lib/telegram/submissions";
  * A Netlify scheduled function cannot keep a 60-second loop alive, so each run
  * is a bounded slice: it sweeps as many sources as fit inside its budget,
  * writes what it collected to persistent storage, and stores a cursor so the
- * next run (5 minutes later) continues where this one stopped. Every run is
+ * next run (2 minutes later) continues where this one stopped. Every run is
  * guarded by a lock, so two invocations can never aggregate at once.
  *
  * The feed has to track Telegram, not just application deadlines:

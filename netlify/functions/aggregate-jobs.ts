@@ -1,7 +1,7 @@
 /**
  * Scheduled job aggregation for the Netlify deployment.
  *
- * Netlify does not keep a Node process alive, so nothing here loops: every five
+ * Netlify does not keep a Node process alive, so nothing here loops: every two
  * minutes this function calls the app's own `/api/cron/aggregate` endpoint,
  * which does one bounded slice of work (fetch sources, dedupe, store, publish)
  * and returns. The endpoint holds the run lock, so a slow run and the next tick
@@ -53,5 +53,5 @@ export default async (): Promise<void> => {
   }
 };
 
-// Every five minutes. Netlify reads this at deploy time.
-export const config = { schedule: "*/5 * * * *" };
+// Every two minutes. Netlify reads this at deploy time.
+export const config = { schedule: "*/2 * * * *" };
