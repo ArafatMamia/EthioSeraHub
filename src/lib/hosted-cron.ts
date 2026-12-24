@@ -12,7 +12,7 @@ import { telegramGroupAdapter } from "@/lib/aggregator/adapters/telegramgroup";
 import type { SourceConfig, SourceFetchResult } from "@/lib/aggregator/types";
 import { activeJobs, getJobs } from "@/lib/store";
 import { readHostedJobs, writeHostedJobs, acquireRunLock, releaseRunLock, hostedKv, storageKind } from "@/lib/hosted-store";
-import { botConfigured, escapeHtml, sendMessage } from "@/lib/telegram/api";
+import { botConfigured, escapeHtml, sendMessage, tgApi } from "@/lib/telegram/api";
 import { groupChatId } from "@/lib/telegram/group";
 import { submissionExists } from "@/lib/telegram/submissions";
 
@@ -79,6 +79,10 @@ export type AggregationState = {
   publishedKeys: string[];
   /** Set once old site jobs were marked as seen, so they are not re-posted. */
   publishBaselineAt?: string;
+  /** Target group for posts; overrides TELEGRAM_GROUP_CHAT_ID when set. */
+  publishChat?: string;
+  /** Last chat a post was actually sent to (shown by the health view). */
+  lastPublishChat?: string;
   failures: Record<string, SourceFailure>;
   stats: { runs: number; failedRuns: number; jobsStored: number; jobsPublished: number };
 };
@@ -140,6 +144,8 @@ async function readState(): Promise<AggregationState> {
       published: Array.isArray(stored.published) ? stored.published : [],
       publishedKeys: Array.isArray(stored.publishedKeys) ? stored.publishedKeys : [],
       publishBaselineAt: stored.publishBaselineAt,
+      publishChat: stored.publishChat,
+      lastPublishChat: stored.lastPublishChat,
       failures: stored.failures && typeof stored.failures === "object" ? stored.failures : {},
       stats: { ...EMPTY_STATE.stats, ...(stored.stats || {}) },
     };
@@ -291,7 +297,7 @@ export async function runHostedAggregation(options: {
     let stateDirty = false;
 
     const site = base(options.origin);
-    const chat = groupChatId();
+    let chat = (state.publishChat || groupChatId()).trim();
     // Never post to Telegram from a local dev run: those jobs live in the local
     // .data store and their links would 404 on the public site. Only the
     // deployed site (origin is not localhost) publishes, unless overridden.
@@ -322,11 +328,14 @@ export async function runHostedAggregation(options: {
         return;
       }
       const cap = Math.min(PUBLISH_MAX_PER_RUN, result.published + Math.max(0, maxAdd));
+      state.lastPublishChat = chat;
+      stateDirty = true;
       for (const job of pool) {
         if (result.published >= cap) break;
         if (Date.now() + MIN_SEND_MS > untilMs) break;
         const key = jobKey(job);
         let stop = false;
+        let migrated = false;
         for (let attempt = 0; attempt < MAX_SEND_ATTEMPTS; attempt++) {
           if (Date.now() + MIN_SEND_MS > untilMs) {
             stop = true;
@@ -341,6 +350,19 @@ export async function runHostedAggregation(options: {
             break;
           } catch (err) {
             const msg = (err as Error).message || "";
+            // The group was upgraded to a supergroup: Telegram gives the new
+            // id, and every later post must use it.
+            const mig = msg.match(/migrate_to_chat_id:(-?\d+)/);
+            if (mig && !migrated) {
+              migrated = true;
+              chat = mig[1];
+              state.publishChat = chat;
+              state.lastPublishChat = chat;
+              stateDirty = true;
+              console.warn(`[cron] group migrated, now posting to ${chat}`);
+              attempt--;
+              continue;
+            }
             const retry = msg.match(/retry after (\d+)/i);
             const waitMs = retry ? (Number(retry[1]) + 1) * 1000 : 0;
             // Only wait when the time box can still take the send afterwards;
@@ -566,4 +588,35 @@ export async function runHostedAggregation(options: {
 
 export async function aggregationState(): Promise<AggregationState> {
   return readState();
+}
+
+/** Points posts at a group, after checking the bot can see it. */
+export async function setPublishChat(
+  chatId: string,
+): Promise<{ ok: boolean; chat?: { id: number; title?: string; type?: string }; error?: string }> {
+  const id = (chatId || "").trim();
+  if (!/^(-?\d+|@[A-Za-z0-9_]{4,})$/.test(id)) return { ok: false, error: "invalid chat id" };
+  try {
+    const info = await tgApi<any>("getChat", { chat_id: id });
+    const state = await readState();
+    state.publishChat = id;
+    state.lastPublishChat = id;
+    await hostedKv().set(STATE_KEY, state, { timeoutMs: 5000 });
+    return { ok: true, chat: { id: info.id, title: info.title, type: info.type } };
+  } catch (err) {
+    return { ok: false, error: (err as Error).message };
+  }
+}
+
+/** Drops the newest `dropCount` seen entries so those jobs are posted again.
+ * Used once after fixing the target group, for jobs that went elsewhere. */
+export async function resetRecentPublished(
+  dropCount: number,
+): Promise<{ ok: boolean; removed: number; keysLeft: number }> {
+  const state = await readState();
+  const drop = Math.min(Math.max(0, Math.floor(dropCount)), state.published.length, state.publishedKeys.length);
+  state.published = state.published.slice(0, state.published.length - drop);
+  state.publishedKeys = state.publishedKeys.slice(0, state.publishedKeys.length - drop);
+  await hostedKv().set(STATE_KEY, state, { timeoutMs: 5000 });
+  return { ok: true, removed: drop, keysLeft: state.publishedKeys.length };
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { runHostedAggregation, aggregationState } from "@/lib/hosted-cron";
+import { runHostedAggregation, aggregationState, setPublishChat, resetRecentPublished } from "@/lib/hosted-cron";
 import { botConfigured, botMode, registerWebhook } from "@/lib/telegram/api";
 import { storageKind } from "@/lib/hosted-store";
 import { isServerless } from "@/lib/runtime";
@@ -46,6 +46,17 @@ export async function POST(req: Request) {
     } catch (err: any) {
       return NextResponse.json({ ok: false, error: err?.message || "setWebhook failed" }, { status: 502 });
     }
+  }
+
+  const setGroup = url.searchParams.get("setgroup");
+  if (setGroup) {
+    const r = await setPublishChat(setGroup);
+    return NextResponse.json(r, { status: r.ok ? 200 : 400 });
+  }
+  const dropRecent = url.searchParams.get("droprecent");
+  if (dropRecent) {
+    const r = await resetRecentPublished(Number(dropRecent));
+    return NextResponse.json(r, { status: r.ok ? 200 : 400 });
   }
 
   const dryRun = url.searchParams.get("dry") === "1";

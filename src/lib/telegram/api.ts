@@ -59,7 +59,9 @@ export async function tgApi<T = any>(
         (data?.description ? ` description=${String(data.description).slice(0, 120)}` : ""),
     );
     if (!res.ok || !data?.ok) {
-      throw new TelegramError(data?.description || `Telegram ${method} failed: ${res.status}`);
+      const migrated = data?.parameters?.migrate_to_chat_id;
+      const description = data?.description || `Telegram ${method} failed: ${res.status}`;
+      throw new TelegramError(migrated ? `${description} (migrate_to_chat_id:${migrated})` : description);
     }
     return data.result as T;
   } finally {
