@@ -22,7 +22,7 @@ const STORE_NAME = "ethioserahub";
 const JOBS_KEY = "jobs";
 /** Written by earlier builds; still read so no posted job is lost on upgrade. */
 const LEGACY_JOBS_KEY = "telegram-jobs";
-const MAX_JOBS = 800;
+const MAX_JOBS = 1200;
 
 const PAGE_TIMEOUT_MS = 1500;
 const WRITE_TIMEOUT_MS = 5000;

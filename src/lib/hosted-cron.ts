@@ -45,9 +45,14 @@ const LOCK_TTL_MS = 4 * 60 * 1000;
 const DEFAULT_BUDGET_MS = 7000;
 const SOURCE_TIMEOUT_MS = 8000;
 const SOURCE_ATTEMPTS = 2;
-const MAX_PUBLISHED_TRACKED = 1500;
+const MAX_PUBLISHED_TRACKED = 5000;
 /** Telegram existence checks cost one API call each, so they rotate across runs. */
 const MAX_EXISTENCE_PROBES = 5;
+/** Posting runs before the source sweep, so source fetching can never starve it. */
+const PUBLISH_MAX_PER_RUN = 10;
+const PUBLISH_EARLY_MS = 3500;
+/** Time kept for persisting jobs and state at the end of a run. */
+const RUN_WRITE_RESERVE_MS = 1500;
 const GROUP_SOURCE_NAME = "EthioSeraHub Submissions";
 
 export type SourceFailure = { count: number; lastError: string; lastAt: string };
@@ -61,6 +66,8 @@ export type AggregationState = {
   lastError?: string;
   published: string[];
   publishedKeys: string[];
+  /** Set once old site jobs were marked as seen, so they are not re-posted. */
+  publishBaselineAt?: string;
   failures: Record<string, SourceFailure>;
   stats: { runs: number; failedRuns: number; jobsStored: number; jobsPublished: number };
 };
@@ -121,6 +128,7 @@ async function readState(): Promise<AggregationState> {
       lastError: stored.lastError,
       published: Array.isArray(stored.published) ? stored.published : [],
       publishedKeys: Array.isArray(stored.publishedKeys) ? stored.publishedKeys : [],
+      publishBaselineAt: stored.publishBaselineAt,
       failures: stored.failures && typeof stored.failures === "object" ? stored.failures : {},
       stats: { ...EMPTY_STATE.stats, ...(stored.stats || {}) },
     };
@@ -137,6 +145,12 @@ function base(origin?: string): string {
   // Telegram posts must never carry a localhost link: a phone cannot open it.
   if (cleanOrigin && !/^https?:\/\/(localhost|127\.0\.0\.1)(:|\)|$)/i.test(cleanOrigin)) return cleanOrigin;
   return "https://ethiosera.hulumhub.com.et";
+}
+
+/** Newest first; date-only values keep their stored order (already newest first). */
+function recency(job: Job): number {
+  const parsed = Date.parse(job.published || "");
+  return isNaN(parsed) ? 0 : parsed;
 }
 
 /** One Telegram post per new job, so the group mirrors the site feed. */
@@ -261,13 +275,108 @@ export async function runHostedAggregation(options: {
     const snapshot = getJobs();
     const existingIds = new Set([...hosted, ...snapshot].map((j) => j.id));
 
+    const published = new Set(state.published);
+    const publishedKeys = new Set(state.publishedKeys);
+    let stateDirty = false;
+
+    const site = base(options.origin);
+    const chat = groupChatId();
+    // Never post to Telegram from a local dev run: those jobs live in the local
+    // .data store and their links would 404 on the public site. Only the
+    // deployed site (origin is not localhost) publishes, unless overridden.
+    const localRun = /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(options.origin || "");
+    const allowLocalPublish = process.env.CRON_ALLOW_LOCAL_PUBLISH === "1";
+    // CRON_NO_PUBLISH=1 keeps the pipeline working while nothing is posted to
+    // the group — useful when testing the feed, or pausing outbound messages.
+    const publishingDisabled = process.env.CRON_NO_PUBLISH === "1" || (localRun && !allowLocalPublish);
+
+    // One-time baseline: mark the jobs the site already shows as seen. The old
+    // feed is not flushed into the group, and old posts whose ids changed are
+    // not sent again. Every job found after this is posted normally.
+    let seededBaseline = false;
+    if (!state.publishBaselineAt) {
+      for (const job of activeJobs([...hosted, ...snapshot])) {
+        published.add(job.id);
+        publishedKeys.add(jobKey(job));
+      }
+      state.publishBaselineAt = new Date().toISOString();
+      seededBaseline = true;
+      stateDirty = true;
+    }
+
+    const publishPending = async (pool: Job[], untilMs: number): Promise<void> => {
+      if (!pool.length || result.published >= PUBLISH_MAX_PER_RUN) return;
+      if (!botConfigured() || !chat) {
+        result.publishError = !botConfigured() ? "TELEGRAM_BOT_TOKEN not set" : "TELEGRAM_GROUP_CHAT_ID not set";
+        return;
+      }
+      for (const job of pool) {
+        if (result.published >= PUBLISH_MAX_PER_RUN) break;
+        if (Date.now() > untilMs) {
+          result.deadlineHit = true;
+          break;
+        }
+        const key = jobKey(job);
+        let stop = false;
+        for (let attempt = 0; attempt <= 3; attempt++) {
+          try {
+            await sendMessage(chat, jobMessage(job, site));
+            published.add(job.id);
+            publishedKeys.add(key);
+            result.published++;
+            stateDirty = true;
+            break;
+          } catch (err) {
+            const msg = (err as Error).message || "";
+            const retry = msg.match(/retry after (\d+)/i);
+            if (retry && attempt < 3) {
+              await sleep((Number(retry[1]) + 1) * 1000);
+              continue;
+            }
+            result.publishError = msg;
+            console.warn(`[cron] could not publish ${job.id}: ${msg}`);
+            stop = true;
+            break;
+          }
+        }
+        if (stop) break;
+      }
+    };
+
+    const earlyCandidates = activeJobs(hosted)
+      .filter((j) => !isGroupJob(j) && !published.has(j.id) && !publishedKeys.has(jobKey(j)))
+      .sort((a, b) => recency(b) - recency(a));
+
+    if (dryRun) {
+      result.published = seededBaseline ? 0 : Math.min(earlyCandidates.length, PUBLISH_MAX_PER_RUN);
+    } else if (!seededBaseline) {
+      if (publishingDisabled) {
+        if (earlyCandidates.length) result.publishError = "publishing disabled (CRON_NO_PUBLISH=1)";
+      } else {
+        await publishPending(earlyCandidates, startedAt + PUBLISH_EARLY_MS);
+      }
+    }
+
+    // Save what was posted before the rest of the run: a run cut short later
+    // must not lose the record and post the same jobs again next time.
+    if (!dryRun && stateDirty) {
+      state.published = [...published].slice(-MAX_PUBLISHED_TRACKED);
+      state.publishedKeys = [...publishedKeys].slice(-MAX_PUBLISHED_TRACKED);
+      try {
+        await hostedKv().set(STATE_KEY, state, { timeoutMs: 5000 });
+      } catch (err) {
+        console.warn(`[cron] could not save publish state early: ${(err as Error).message}`);
+      }
+    }
+
     const sources = enabledSources("jobs").filter((s) => ADAPTERS[s.kind]);
     const startIndex = sources.length ? state.cursor % sources.length : 0;
     const fetched: Job[] = [];
     const windows = new Map<string, { name: string; win: MessageWindow }>();
 
+    const sweepDeadlineMs = budgetMs - RUN_WRITE_RESERVE_MS;
     for (let step = 0; step < sources.length; step++) {
-      if (Date.now() - startedAt > budgetMs) {
+      if (Date.now() - startedAt > sweepDeadlineMs) {
         result.deadlineHit = true;
         break;
       }
@@ -279,7 +388,7 @@ export async function runHostedAggregation(options: {
       let res: SourceFetchResult | null = null;
       for (let attempt = 1; attempt <= SOURCE_ATTEMPTS; attempt++) {
         attempts = attempt;
-        const remaining = budgetMs - (Date.now() - startedAt);
+        const remaining = sweepDeadlineMs - (Date.now() - startedAt);
         if (remaining < 400) {
           lastError = "run budget exhausted";
           break;
@@ -298,6 +407,13 @@ export async function runHostedAggregation(options: {
       }
 
       if (!res) {
+        if (lastError === "run budget exhausted") {
+          // Not a source error: the slice ended. Leave the cursor on this
+          // source so the next run starts from it.
+          result.deadlineHit = true;
+          result.sources.attempted--;
+          break;
+        }
         result.sources.failed++;
         result.errors.push({ source: src.id, error: lastError, attempts });
         const previous = state.failures[src.id];
@@ -347,7 +463,7 @@ export async function runHostedAggregation(options: {
     result.removedDeleted += pruned.removed;
 
     // Deleted group posts: Telegram has no delete event, so ask the API.
-    const probeBudget = budgetMs - (Date.now() - startedAt) - 1200;
+    const probeBudget = sweepDeadlineMs - (Date.now() - startedAt);
     if (probeBudget > 500) {
       const probe = await probeDeletedGroupJobs(merged, state.probeCursor, probeBudget);
       merged = probe.jobs;
@@ -360,71 +476,17 @@ export async function runHostedAggregation(options: {
     result.expired = merged.length - live.length;
     result.duplicate = fetched.length - fetched.filter((j) => !existingIds.has(j.id)).length;
 
+    // Newly fetched jobs go to the front of the stored list: the store is
+    // capped, and old listings must never push a brand-new job out of it.
+    const freshIds = new Set(fetched.filter((j) => !hostedIds.has(j.id)).map((j) => j.id));
+    const liveForStore = [
+      ...live.filter((j) => freshIds.has(j.id)),
+      ...live.filter((j) => !freshIds.has(j.id)),
+    ];
     if (!dryRun) {
-      result.stored = await writeHostedJobs(live);
+      result.stored = await writeHostedJobs(liveForStore);
     } else {
       result.stored = live.length;
-    }
-
-    // Publish every live job the group has never seen, and only after it is
-    // stored. Both the job id and a content key are tracked so the same
-    // vacancy is never posted twice, even when two sources give it two ids.
-    const published = new Set(state.published);
-    const publishedKeys = new Set(state.publishedKeys);
-    const candidates = live.filter(
-      (j) => !published.has(j.id) && !publishedKeys.has(jobKey(j)) && !isGroupJob(j),
-    );
-
-    const chat = groupChatId();
-    // Never post to Telegram from a local dev run: those jobs live in the local
-    // .data store and their links would 404 on the public site. Only the
-    // deployed site (origin is not localhost) publishes, unless overridden.
-    const localRun = /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(options.origin || "");
-    const allowLocalPublish = process.env.CRON_ALLOW_LOCAL_PUBLISH === "1";
-    // CRON_NO_PUBLISH=1 keeps the pipeline working while nothing is posted to
-    // the group — useful when testing the feed, or pausing outbound messages.
-    const publishingDisabled = process.env.CRON_NO_PUBLISH === "1" || (localRun && !allowLocalPublish);
-    if (candidates.length && !dryRun && !publishingDisabled) {
-      if (!botConfigured() || !chat) {
-        result.publishError = !botConfigured() ? "TELEGRAM_BOT_TOKEN not set" : "TELEGRAM_GROUP_CHAT_ID not set";
-      } else {
-        const site = base(options.origin);
-        let stop = false;
-        for (const job of candidates) {
-          // Leave room for the state write. Anything left is posted next run.
-          if (Date.now() - startedAt > budgetMs - 1500) {
-            result.deadlineHit = true;
-            break;
-          }
-          const key = jobKey(job);
-          for (let attempt = 0; !stop; ) {
-            try {
-              await sendMessage(chat, jobMessage(job, site));
-              published.add(job.id);
-              publishedKeys.add(key);
-              result.published++;
-              break;
-            } catch (err) {
-              const msg = (err as Error).message || "";
-              const retry = msg.match(/retry after (\d+)/i);
-              if (retry && attempt < 3) {
-                await sleep((Number(retry[1]) + 1) * 1000);
-                attempt++;
-                continue;
-              }
-              result.publishError = msg;
-              console.warn(`[cron] could not publish ${job.id}: ${msg}`);
-              stop = true;
-              break;
-            }
-          }
-          if (stop) break;
-        }
-      }
-    } else if (candidates.length) {
-      // Dry run or publishing disabled: report what would go out, send nothing.
-      result.published = candidates.length;
-      if (publishingDisabled) result.publishError = "publishing disabled (CRON_NO_PUBLISH=1)";
     }
 
     state.cursor = result.cursor;
