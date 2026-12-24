@@ -76,7 +76,7 @@ export async function GET(req: Request) {
     storage: storageKind(),
     botMode: botMode(),
     botConfigured: botConfigured(),
-    budgetMs: Number(process.env.CRON_BUDGET_MS || 7000),
+    budgetMs: Number(process.env.CRON_BUDGET_MS || 12000),
     secretProtected: Boolean(secret()),
     state: await aggregationState(),
   });

@@ -42,7 +42,7 @@ const ADAPTERS: Record<string, { fetch(source: SourceConfig): Promise<SourceFetc
 const LOCK_KEY = "aggregation-lock";
 const STATE_KEY = "aggregation-state";
 const LOCK_TTL_MS = 4 * 60 * 1000;
-const DEFAULT_BUDGET_MS = 7000;
+const DEFAULT_BUDGET_MS = 12000;
 const SOURCE_TIMEOUT_MS = 8000;
 const SOURCE_ATTEMPTS = 2;
 const MAX_PUBLISHED_TRACKED = 5000;
@@ -50,11 +50,18 @@ const MAX_PUBLISHED_TRACKED = 5000;
 const MAX_EXISTENCE_PROBES = 5;
 /** Posting runs before the source sweep, so source fetching can never starve it.
  * New jobs found in the same run are posted again right after the site is
- * updated, so the group gets them at the same time as the website. */
-const PUBLISH_MAX_PER_RUN = 10;
-const PUBLISH_EARLY_MS = 3500;
+ * updated, so the group gets them at the same time as the website. Each post
+ * phase has its own time box and job cap: a slow Telegram reply must never
+ * steal the time the source sweep needs, and new jobs must always get slots. */
+const PUBLISH_MAX_PER_RUN = 8;
+const PUBLISH_EARLY_MAX = 4;
+const PUBLISH_EARLY_MS = 2000;
+const PUBLISH_LATE_MAX = 4;
 const PUBLISH_LATE_MS = 5000;
 const PUBLISH_LATE_DEADLINE_MS = 18000;
+/** Time one Telegram send needs, at least; do not start a send without it. */
+const MIN_SEND_MS = 900;
+const MAX_SEND_ATTEMPTS = 2;
 /** Time kept for persisting jobs and state at the end of a run. */
 const RUN_WRITE_RESERVE_MS = 1500;
 const GROUP_SOURCE_NAME = "EthioSeraHub Submissions";
@@ -308,21 +315,23 @@ export async function runHostedAggregation(options: {
       stateDirty = true;
     }
 
-    const publishPending = async (pool: Job[], untilMs: number): Promise<void> => {
+    const publishPending = async (pool: Job[], untilMs: number, maxAdd: number): Promise<void> => {
       if (!pool.length || result.published >= PUBLISH_MAX_PER_RUN) return;
       if (!botConfigured() || !chat) {
         result.publishError = !botConfigured() ? "TELEGRAM_BOT_TOKEN not set" : "TELEGRAM_GROUP_CHAT_ID not set";
         return;
       }
+      const cap = Math.min(PUBLISH_MAX_PER_RUN, result.published + Math.max(0, maxAdd));
       for (const job of pool) {
-        if (result.published >= PUBLISH_MAX_PER_RUN) break;
-        if (Date.now() > untilMs) {
-          result.deadlineHit = true;
-          break;
-        }
+        if (result.published >= cap) break;
+        if (Date.now() + MIN_SEND_MS > untilMs) break;
         const key = jobKey(job);
         let stop = false;
-        for (let attempt = 0; attempt <= 3; attempt++) {
+        for (let attempt = 0; attempt < MAX_SEND_ATTEMPTS; attempt++) {
+          if (Date.now() + MIN_SEND_MS > untilMs) {
+            stop = true;
+            break;
+          }
           try {
             await sendMessage(chat, jobMessage(job, site));
             published.add(job.id);
@@ -333,12 +342,19 @@ export async function runHostedAggregation(options: {
           } catch (err) {
             const msg = (err as Error).message || "";
             const retry = msg.match(/retry after (\d+)/i);
-            if (retry && attempt < 3) {
-              await sleep((Number(retry[1]) + 1) * 1000);
+            const waitMs = retry ? (Number(retry[1]) + 1) * 1000 : 0;
+            // Only wait when the time box can still take the send afterwards;
+            // otherwise leave this job for the next run.
+            if (retry && attempt + 1 < MAX_SEND_ATTEMPTS && Date.now() + waitMs + MIN_SEND_MS <= untilMs) {
+              await sleep(waitMs);
               continue;
             }
-            result.publishError = msg;
-            console.warn(`[cron] could not publish ${job.id}: ${msg}`);
+            if (retry) {
+              console.warn(`[cron] telegram rate limited, leaving ${job.id} for the next run`);
+            } else {
+              result.publishError = msg;
+              console.warn(`[cron] could not publish ${job.id}: ${msg}`);
+            }
             stop = true;
             break;
           }
@@ -352,12 +368,12 @@ export async function runHostedAggregation(options: {
       .sort((a, b) => recency(b) - recency(a));
 
     if (dryRun) {
-      result.published = seededBaseline ? 0 : Math.min(earlyCandidates.length, PUBLISH_MAX_PER_RUN);
+      result.published = seededBaseline ? 0 : Math.min(earlyCandidates.length, PUBLISH_EARLY_MAX);
     } else if (!seededBaseline) {
       if (publishingDisabled) {
         if (earlyCandidates.length) result.publishError = "publishing disabled (CRON_NO_PUBLISH=1)";
       } else {
-        await publishPending(earlyCandidates, startedAt + PUBLISH_EARLY_MS);
+        await publishPending(earlyCandidates, startedAt + PUBLISH_EARLY_MS, PUBLISH_EARLY_MAX);
       }
     }
 
@@ -501,10 +517,10 @@ export async function runHostedAggregation(options: {
 
     if (dryRun) {
       const slots = Math.max(0, PUBLISH_MAX_PER_RUN - result.published);
-      result.published += Math.min(lateCandidates.length, slots);
+      result.published += Math.min(lateCandidates.length, Math.min(PUBLISH_LATE_MAX, slots));
     } else if (!publishingDisabled && lateCandidates.length) {
       const lateUntil = Math.min(Date.now() + PUBLISH_LATE_MS, startedAt + PUBLISH_LATE_DEADLINE_MS);
-      if (Date.now() < lateUntil) await publishPending(lateCandidates, lateUntil);
+      if (Date.now() + MIN_SEND_MS <= lateUntil) await publishPending(lateCandidates, lateUntil, PUBLISH_LATE_MAX);
     }
 
     state.cursor = result.cursor;
